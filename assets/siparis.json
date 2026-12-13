@@ -315,6 +315,32 @@
         512
       ],
       "cikti": "assets/uretilen/ikon_kitap.png"
+    },
+    {
+      "ad": "ikon_taksi",
+      "tarif": "one yellow taxi car with a small checkered taxi sign on the roof, three-quarter view, isolated, no text, no frame, game item icon, cartoon, single object",
+      "tur": "esya",
+      "stil": "cartoon",
+      "adet": 2,
+      "seed": 71,
+      "boyut": [
+        512,
+        512
+      ],
+      "cikti": "assets/uretilen/ikon_taksi.png"
+    },
+    {
+      "ad": "ikon_makas",
+      "tarif": "one pair of silver barber scissors crossed with a black comb, isolated, no text, no frame, game item icon, cartoon, single object",
+      "tur": "esya",
+      "stil": "cartoon",
+      "adet": 2,
+      "seed": 72,
+      "boyut": [
+        512,
+        512
+      ],
+      "cikti": "assets/uretilen/ikon_makas.png"
     }
   ],
   "siparisler_eski": [
