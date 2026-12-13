@@ -8,9 +8,10 @@
 - **CC0 malzemeler**: KayKit City/Furniture/Restaurant Bits (GitHub, CC0) → `assets/cc0/` (73 model, lisans `assets/cc0/LISANSLAR.md`). Arabalar/taksiler/banklar sokaklarda; bakkal, kahvehane, fırın, ev ve hastanenin içleri bunlarla döşendi.
 - **Yeni iş: Fırın** (evin doğusunda): taze ekmek (15 TL), fırın mesaisi (Fırın Çırağı → Hamurkâr → Fırın Ustası), Fırıncı Kemal ile dostluk; teyzenin ekmeği fırından da alınabilir. Yeni günlük görevler: fırın, ekmek, "çarşıya ya da sahile git".
 - **Arayüz**: mini harita (dokununca büyük şehir haritası), semt adı.
-- **Performans**: sokak lambaları gerçek ışık değil (en yakın 12 lambanın ışığı gölgelendiricide), gölge tek kademe 55 m, uzak sakinler gölgesiz ve canlandırmasız. `-- --performans` turu (GitHub derleme makinesi): 26.729 kare, ort. 6,9 ms, en kötü 7,4 ms, 33 ms üstü kare yok; parça üretimi ort. 4,9 ms (arka plan), sahneye ekleme adımı ort. 0,2 ms. APK 56 MB. Ekranda 75–150 çizim çağrısı. Derle iş akışı her gönderimde turu çalıştırıp sonucu özete yazar.
+- **Performans**: sokak lambaları gerçek ışık değil (en yakın 12 lambanın ışığı gölgelendiricide), gölge tek kademe 55 m, uzak sakinler gölgesiz ve canlandırmasız. `-- --performans` turu (GitHub derleme makinesi): 26.729 kare, ort. 6,9 ms, en kötü 7,4 ms, 33 ms üstü kare yok; parça üretimi ort. 4,9 ms (arka plan), sahneye ekleme adımı ort. 0,2 ms. APK 56 MB. Önizleme sahnelerinde 57–104 çizim çağrısı (bakkal 104, ev önü 94, kahvehane içi 93, fırın içi 91, çarşı gece 86 → hedef ≲ 80'in üstünde). Derle iş akışı her gönderimde turu çalıştırıp sonucu özete yazar.
 - **Deneme modları**: `-- --performans`, `-- --onizleme=klasor` (9 ekran görüntüsü).
 - Gece görevi yeniden açıldı (yeni yönle).
+- **Sıradaki**: (1) 80'in üstündeki sahnelerde çizim çağrısını düşür (iç mekân KayKit eşyalarını tek çizime birleştir, karakter gölgelerini azalt); (2) ölçümler derleme makinesinde, gerçek telefonda kare süresi henüz ölçülmedi; (3) yol haritasındaki trafik / girilebilen çarşı dükkânları.
 
 ## 2026-11-25 (gece çalışması)
 - Yeni: meslek/kariyer sistemi (`Oyun.MESLEKLER`). Hastane nöbeti artık Stajyer → Hemşire → Asistan Doktor → Uzman Doktor basamaklı (400 → 800 TL). Bakkalda "Rafları diz" mesaisi (4 saat, Çırak → Tezgâhtar → Kalfa). İş sayıları kayda yazılır.

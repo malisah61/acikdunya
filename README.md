@@ -70,6 +70,7 @@ Sonra bu depoda Settings → Secrets and variables → Actions → New repositor
    - [x] Çarşı, saat kulesi meydanı, mahalleler, Yeşilköy, sanayi, parklar, sahil-kordon-iskele, deniz, orman kenarı
    - [x] Arka planda üretilen parçalar, mini harita ve büyük şehir haritası
    - [ ] Trafik (yolda giden arabalar, taksi), tramvay, otobüs
+   - [ ] Çizim çağrısı her sahnede ≲ 80 (şu an bakkal 104, ev önü 94, kahvehane 93, fırın 91)
    - [ ] Çarşıdaki dükkânların bir kısmına girilebilsin (berber: saç değiştir, kuyumcu, terzi: kıyafet al)
 3. Meslekler ve mini oyunlar (acil nöbeti, taksi, esnaflık), kariyer basamakları
    - [x] Kariyer basamakları (hastane, bakkal) ve bakkalda mesai
