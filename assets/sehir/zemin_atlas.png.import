@@ -2,18 +2,6 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqwdniy5u0y1w"
-path.s3tc="res://.godot/imported/zemin_atlas.png-3690e6470ef1dc7a6428bf5a37f633c9.s3tc.ctex"
-path.etc2="res://.godot/imported/zemin_atlas.png-3690e6470ef1dc7a6428bf5a37f633c9.etc2.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
-
-[deps]
-
-source_file="res://assets/sehir/zemin_atlas.png"
-dest_files=["res://.godot/imported/zemin_atlas.png-3690e6470ef1dc7a6428bf5a37f633c9.s3tc.ctex", "res://.godot/imported/zemin_atlas.png-3690e6470ef1dc7a6428bf5a37f633c9.etc2.ctex"]
 
 [params]
 

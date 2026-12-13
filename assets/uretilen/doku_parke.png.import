@@ -2,18 +2,6 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7t6ne1mqee7c"
-path.s3tc="res://.godot/imported/doku_parke.png-9d0c9f745cf5a2db2274415a474f8150.s3tc.ctex"
-path.etc2="res://.godot/imported/doku_parke.png-9d0c9f745cf5a2db2274415a474f8150.etc2.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
-
-[deps]
-
-source_file="res://assets/uretilen/doku_parke.png"
-dest_files=["res://.godot/imported/doku_parke.png-9d0c9f745cf5a2db2274415a474f8150.s3tc.ctex", "res://.godot/imported/doku_parke.png-9d0c9f745cf5a2db2274415a474f8150.etc2.ctex"]
 
 [params]
 

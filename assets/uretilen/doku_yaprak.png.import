@@ -2,18 +2,6 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u60kvfw37cbm"
-path.s3tc="res://.godot/imported/doku_yaprak.png-b561cf091643d4311e87c569bfb66e42.s3tc.ctex"
-path.etc2="res://.godot/imported/doku_yaprak.png-b561cf091643d4311e87c569bfb66e42.etc2.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
-
-[deps]
-
-source_file="res://assets/uretilen/doku_yaprak.png"
-dest_files=["res://.godot/imported/doku_yaprak.png-b561cf091643d4311e87c569bfb66e42.s3tc.ctex", "res://.godot/imported/doku_yaprak.png-b561cf091643d4311e87c569bfb66e42.etc2.ctex"]
 
 [params]
 

@@ -9,6 +9,7 @@ const HUD := preload("res://betikler/hud.gd")
 const AKIS := preload("res://betikler/sehir/akis.gd")
 const KALABALIK := preload("res://betikler/kalabalik.gd")
 const TRAFIK := preload("res://betikler/trafik.gd")
+const SAHIL := preload("res://betikler/sahil_canli.gd")
 const H := preload("res://betikler/sehir/harita.gd")
 ## Memurun cüzdanının düşebileceği yerler (bakkalın arkasındaki park; havuz ve bankların dışında)
 const CUZDAN_YERLERI := [Vector3(-42, 0, -30), Vector3(-18, 0, -44), Vector3(-37, 0, -47), Vector3(-21, 0, -31), Vector3(-45, 0, -41), Vector3(-26, 0, -42)]
@@ -90,6 +91,11 @@ func _ready() -> void:
 	add_child(trafik)
 	trafik.kur()
 	trafik.ilk_yerlesim()
+	var sahil = SAHIL.new()
+	sahil.name = "SahilCanli"
+	sahil.oyuncu = oyuncu
+	add_child(sahil)
+	sahil.kur()
 
 	hud = HUD.new()
 	hud.oyuncu = oyuncu
@@ -451,7 +457,7 @@ const ONIZ := [
 	[Vector3(-30, 0, -128), 34.0, 12 * 60, "03_meydan_saat_kulesi"],
 	[Vector3(-30, 0, -10), 14.0, 9 * 60, "04_bakkal"],
 	[Vector3(-30, 0, 47), 11.0, 15 * 60, "05_kahvehane_ici"],
-	[Vector3(30, 0, 312), 24.0, 17 * 60, "06_sahil_iskele"],
+	[Vector3(32, 0, 338), 30.0, 17 * 60, "06_sahil_iskele"],
 	[Vector3(150, 0, 123), 22.0, 13 * 60, "07_mahalle"],
 	[Vector3(-14, 0, -63), 20.0, 22 * 60, "08_carsi_gece"],
 	[Vector3(46.5, 0, -15), 11.0, 8 * 60, "09_firin_ici"],

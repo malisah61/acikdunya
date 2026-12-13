@@ -270,7 +270,47 @@ static func _sira(s: Dictionary, rng: RandomNumberGenerator, bas: Vector3, yonv:
 	for i in liste.size():
 		liste[i]["sol_bitisik"] = ayar["bitisik"] and i > 0
 		liste[i]["sag_bitisik"] = ayar["bitisik"] and i < liste.size() - 1
+		var once: int = s["esnaf"].size()
 		BINA.bina(s["bina"], liste[i], s["carp"], s["esnaf"])
+		for k in range(once, s["esnaf"].size()):
+			_dukkan_onu(s, rng, s["esnaf"][k], liste[i]["w"])
+
+
+## Dükkân önüne taşan mallar ve süsler (çay ocağı gibi canlı sokak): manav kasaları, fırın tezgâhı,
+## kafe masası, berber direği, kapı önü saksıları. e: [esnaf noktası (cepheden 1,1 m), cephe normali, dükkân türü].
+static func _dukkan_onu(s: Dictionary, _rng: RandomNumberGenerator, e: Array, w: float) -> void:
+	# ayrı rastgele sayı (bina yerleşimi değişmesin): dükkânın konumundan
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(e[0].x * 131.0) * 7 + int(e[0].z * 173.0)
+	var n: Vector3 = e[1]
+	var tur: String = e[2]
+	var duvar: Vector3 = e[0] - n * 1.1
+	var boy := n.cross(Vector3.UP)
+	var aci := atan2(n.x, n.z)
+	var my: MY = s["bina"]
+	var yan := clampf(w * 0.5 - 1.2, 1.2, 2.6)
+	var sy := 1.0 if rng.randf() < 0.5 else -1.0
+	match tur:
+		"manav":
+			for k: float in [-1.0, 1.0]:
+				var q := duvar + n * 0.42 + boy * (yan * k)
+				ESYA.manav_tezgahi(my, q, aci, rng)
+				s["carp"].append([q + Vector3(0, 0.4, 0), (Basis(Vector3.UP, aci) * Vector3(1.3, 0.8, 0.6)).abs()])
+		"firin", "borekci", "pastane":
+			var q := duvar + n * 0.4 + boy * (yan * sy)
+			ESYA.ekmek_tezgahi(my, q, aci, rng)
+			s["carp"].append([q + Vector3(0, 0.45, 0), (Basis(Vector3.UP, aci) * Vector3(1.2, 0.9, 0.55)).abs()])
+		"kafe", "cay_ocagi", "kahvehane", "lokanta":
+			var q := duvar + n * 0.5 + boy * (yan * sy)
+			ESYA.kafe_masasi(my, q, aci + PI / 2.0)
+			s["carp"].append([q + Vector3(0, 0.4, 0), (Basis(Vector3.UP, aci) * Vector3(1.5, 0.8, 0.7)).abs()])
+		"berber", "kuafor":
+			ESYA.berber_diregi(my, duvar + n * 0.16 + boy * (yan * sy) + Vector3(0, 1.75, 0))
+		_:
+			pass
+	# kapı yanında saksı (her dükkânda değil)
+	if rng.randf() < 0.45 and tur != "manav":
+		ESYA.saksi_cicek(my, duvar + n * 0.25 + boy * (yan * -sy), rng, 1.6)
 
 
 ## Parçanın dört kenarına (sokaklara bakan) bina sıraları. derinlikler: [güney, kuzey, doğu, batı]
@@ -415,7 +455,7 @@ static func _sahil(s: Dictionary, cx: int, x0: float, z0: float, rng: RandomNumb
 		ESYA.sahil_korkulugu(s["bina"], x0, x0 + H.PARCA, z0 + 59.6, s["carp"])
 
 
-## Vapur iskelesi ve yanaşmış vapur (sahilin simgesi).
+## Vapur iskelesi (vapurun kendisi sahil_canli.gd: gelip gider).
 static func _iskele(s: Dictionary, p: Vector3) -> void:
 	var my: MY = s["bina"]
 	my.renk = Color(1, 1, 1, 1)
@@ -433,20 +473,7 @@ static func _iskele(s: Dictionary, p: Vector3) -> void:
 	s["carp"].append([p + Vector3(0, 1.0, 44.2), Vector3(7.0, 2.0, 0.4)])
 	_lamba(s, p + Vector3(-3.0, 0.25, 14.0))
 	_lamba(s, p + Vector3(3.0, 0.25, 34.0))
-	# vapur: beyaz gövde, iki kat kamara, kırmızı bacalı
-	var v := p + Vector3(13.5, 0, 30.0)
-	my.renk = Color(1, 1, 1, 1)
-	my.kutu(v + Vector3(0, 0.6, 0), Vector3(7.5, 2.2, 26.0), MY.karo("beyaz"), MY.karo("beyaz"), MY.karo("ahsap"))
-	my.kutu_tek(v + Vector3(0, -0.2, 0), Vector3(7.6, 0.6, 26.1), MY.karo("siyah"))
-	my.renk = Color(0.95, 0.95, 0.92)
-	my.u2.x = 1.0
-	my.kutu(v + Vector3(0, 2.8, 0), Vector3(6.2, 2.2, 19.0), MY.karo("pencere_e"), MY.karo("pencere_e"), MY.karo("beyaz"))
-	my.kutu(v + Vector3(0, 4.9, -1.0), Vector3(5.0, 2.0, 12.0), MY.karo("pencere_e"), MY.karo("pencere_e"), MY.karo("beyaz"))
-	my.u2.x = 0.0
-	my.renk = Color(0.85, 0.2, 0.15)
-	my.silindir(v + Vector3(0, 5.9, 1.0), 0.8, 0.7, 2.8, 10, MY.karo("sus_renkli"))
-	my.renk = Color(1, 1, 1, 1)
-	s["carp"].append([v + Vector3(0, 2.0, 0), Vector3(7.6, 4.0, 26.0)])
+	# vapur: sahil_canli.gd (iskeleye gelip gider)
 
 
 static func _orman(s: Dictionary, x0: float, z0: float, rng: RandomNumberGenerator) -> void:

@@ -2,18 +2,6 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmoaw8hprbbsd"
-path.s3tc="res://.godot/imported/doku_cimen.png-e15b9b2c92ffde56954a999dced9978a.s3tc.ctex"
-path.etc2="res://.godot/imported/doku_cimen.png-e15b9b2c92ffde56954a999dced9978a.etc2.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
-
-[deps]
-
-source_file="res://assets/uretilen/doku_cimen.png"
-dest_files=["res://.godot/imported/doku_cimen.png-e15b9b2c92ffde56954a999dced9978a.s3tc.ctex", "res://.godot/imported/doku_cimen.png-e15b9b2c92ffde56954a999dced9978a.etc2.ctex"]
 
 [params]
 

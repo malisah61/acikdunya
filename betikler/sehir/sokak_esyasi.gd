@@ -238,3 +238,186 @@ static func tavla(my: MY, p: Vector3, aci := 0.0) -> void:
 	my.kutu_tek(Vector3(0.13, 0.052, 0), Vector3(0.22, 0.006, 0.3), MY.karo("sus_renkli"))
 	my.renk = eski
 	my.xf = kayit
+
+
+# ------------------------------------------------------------------ cephe ve dükkân önü ayrıntıları
+## (Hepsi düz renkli "sus_renkli" karosunu köşe rengiyle boyar; binayla aynı birleşik meshe girer.)
+
+const CICEK_RENK := [Color(0.95, 0.3, 0.45), Color(0.98, 0.85, 0.25), Color(0.9, 0.2, 0.2), Color(0.98, 0.6, 0.8),
+	Color(0.75, 0.45, 0.95), Color(1.0, 1.0, 1.0), Color(1.0, 0.55, 0.2)]
+const CAMASIR_RENK := [Color(0.95, 0.95, 0.95), Color(0.35, 0.55, 0.85), Color(0.95, 0.45, 0.45), Color(0.98, 0.85, 0.4),
+	Color(0.5, 0.75, 0.5), Color(0.9, 0.6, 0.75), Color(0.3, 0.3, 0.4)]
+
+
+static func _duz(my: MY, m: Vector3, s: Vector3, c: Color) -> void:
+	my.renk = Color(c.r, c.g, c.b, 1.0)
+	my.kutu_tek(m, s, MY.karo("sus_renkli"))
+
+
+## Saksıda çiçek: toprak renkli saksı, yeşil yaprak öbeği, üstünde renkli çiçekler. p: saksı tabanı.
+static func saksi_cicek(my: MY, p: Vector3, rng: RandomNumberGenerator, boy := 1.0) -> void:
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.renk = Color(0.74, 0.4, 0.24, 1)
+	my.silindir(p, 0.13 * boy, 0.17 * boy, 0.24 * boy, 7, MY.karo("sus_renkli"))
+	my.renk = Color(0.35 + rng.randf() * 0.15, 0.6 + rng.randf() * 0.15, 0.3, 1)
+	my.kure(p + Vector3(0, 0.32 * boy, 0), 0.2 * boy, Vector3(1, 0.75, 1), 5, 3, MY.karo("yaprak"))
+	var c: Color = CICEK_RENK[rng.randi() % CICEK_RENK.size()]
+	my.renk = Color(c.r, c.g, c.b, 1)
+	for k in 4:
+		var a := TAU * k / 4.0 + rng.randf()
+		my.kutu_tek(p + Vector3(cos(a) * 0.12 * boy, 0.42 * boy, sin(a) * 0.12 * boy), Vector3.ONE * 0.09 * boy, MY.karo("sus_renkli"))
+	my.renk = eski
+
+
+## Pencere önü çiçekliği (yerel: x0..x1 boyunca, z duvar yüzü, y denizlik).
+static func pencere_saksisi(my: MY, x0: float, x1: float, y: float, z: float, rng: RandomNumberGenerator) -> void:
+	var eski := my.renk
+	my.u2.x = 0.0
+	var g := x1 - x0
+	_duz(my, Vector3((x0 + x1) / 2.0, y + 0.1, z + 0.14), Vector3(g, 0.2, 0.26), Color(0.62, 0.36, 0.22))
+	my.renk = Color(0.38, 0.62, 0.3, 1)
+	var n := maxi(2, int(g / 0.28))
+	my.renk = Color(0.33 + rng.randf() * 0.12, 0.58 + rng.randf() * 0.12, 0.28, 1)
+	my.kure(Vector3((x0 + x1) / 2.0, y + 0.25, z + 0.14), 1.0, Vector3(g * 0.52, 0.16, 0.15), 6, 3, MY.karo("yaprak"))
+	var c: Color = CICEK_RENK[rng.randi() % CICEK_RENK.size()]
+	my.renk = Color(c.r, c.g, c.b, 1)
+	for k in n + 1:
+		var x := x0 + (k + 0.25) * g / (n + 1)
+		my.kutu_tek(Vector3(x, y + 0.36 + rng.randf() * 0.06, z + 0.2 + rng.randf_range(-0.05, 0.05)), Vector3(0.1, 0.1, 0.1), MY.karo("sus_renkli"))
+	my.renk = eski
+
+
+## Klima dış ünitesi (yerel: duvar yüzü z, merkez x,y).
+static func klima(my: MY, x: float, y: float, z: float) -> void:
+	var eski := my.renk
+	my.u2.x = 0.0
+	_duz(my, Vector3(x, y, z + 0.16), Vector3(0.72, 0.5, 0.3), Color(0.93, 0.93, 0.9))
+	_duz(my, Vector3(x - 0.1, y, z + 0.315), Vector3(0.34, 0.34, 0.02), Color(0.35, 0.36, 0.38))
+	_duz(my, Vector3(x - 0.1, y, z + 0.33), Vector3(0.1, 0.1, 0.02), Color(0.75, 0.75, 0.75))
+	for k in 3:
+		_duz(my, Vector3(x + 0.22, y - 0.12 + k * 0.12, z + 0.315), Vector3(0.16, 0.03, 0.02), Color(0.6, 0.6, 0.6))
+	# taşıyıcı ayaklar ve gider borusu
+	_duz(my, Vector3(x - 0.28, y - 0.27, z + 0.17), Vector3(0.04, 0.04, 0.34), Color(0.4, 0.4, 0.42))
+	_duz(my, Vector3(x + 0.28, y - 0.27, z + 0.17), Vector3(0.04, 0.04, 0.34), Color(0.4, 0.4, 0.42))
+	_duz(my, Vector3(x + 0.4, y - 0.15, z + 0.05), Vector3(0.04, 0.5, 0.04), Color(0.88, 0.88, 0.86))
+	my.renk = eski
+
+
+## Uydu çanağı (yerel: taban p, ön yön +Z; yukarı ve öne eğik).
+static func uydu_canagi(my: MY, p: Vector3, aci := 0.0) -> void:
+	var kayit := my.xf
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.xf = my.xf * Transform3D(Basis(Vector3.UP, aci), p)
+	_duz(my, Vector3(0, 0.3, 0), Vector3(0.05, 0.6, 0.05), Color(0.45, 0.45, 0.47))
+	my.xf = my.xf * Transform3D(Basis(Vector3.RIGHT, 1.0), Vector3(0, 0.62, 0.05))
+	my.renk = Color(0.92, 0.92, 0.9, 1)
+	my.kure(Vector3.ZERO, 0.36, Vector3(1, 0.22, 1), 8, 3, MY.karo("sus_renkli"))
+	_duz(my, Vector3(0, 0.3, 0), Vector3(0.03, 0.6, 0.03), Color(0.5, 0.5, 0.5))
+	_duz(my, Vector3(0, 0.6, 0), Vector3(0.08, 0.08, 0.1), Color(0.3, 0.3, 0.32))
+	my.renk = eski
+	my.xf = kayit
+
+
+## Çamaşır ipi ve asılı çamaşırlar (yerel: x0..x1 boyunca, y ip yüksekliği, z).
+static func camasir_ipi(my: MY, x0: float, x1: float, y: float, z: float, rng: RandomNumberGenerator) -> void:
+	var eski := my.renk
+	my.u2.x = 0.0
+	_duz(my, Vector3((x0 + x1) / 2.0, y, z), Vector3(x1 - x0, 0.02, 0.02), Color(0.85, 0.85, 0.85))
+	var x := x0 + 0.15
+	while x < x1 - 0.35:
+		var gen := rng.randf_range(0.25, 0.6)
+		if x + gen > x1 - 0.1:
+			break
+		var boy := rng.randf_range(0.3, 0.75)
+		var c: Color = CAMASIR_RENK[rng.randi() % CAMASIR_RENK.size()]
+		_duz(my, Vector3(x + gen / 2.0, y - boy / 2.0, z), Vector3(gen, boy, 0.02), c)
+		x += gen + rng.randf_range(0.06, 0.25)
+	my.renk = eski
+
+
+## Manav tezgâhı: basamaklı tahta sehpa üstünde meyve-sebze kasaları (yerel: p taban ortası, ön +Z).
+static func manav_tezgahi(my: MY, p: Vector3, aci: float, rng: RandomNumberGenerator) -> void:
+	var kayit := my.xf
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.xf = my.xf * Transform3D(Basis(Vector3.UP, aci), p)
+	var ah := MY.karo("ahsap")
+	my.renk = Color(0.85, 0.7, 0.55, 1)
+	my.kutu_tek(Vector3(0, 0.3, -0.1), Vector3(1.3, 0.6, 0.3), ah)
+	my.kutu_tek(Vector3(0, 0.15, 0.2), Vector3(1.3, 0.3, 0.3), ah)
+	var meyve := [Color(0.85, 0.12, 0.1), Color(1.0, 0.55, 0.1), Color(0.98, 0.85, 0.2), Color(0.45, 0.75, 0.25),
+		Color(0.45, 0.2, 0.45), Color(0.95, 0.35, 0.2), Color(0.6, 0.85, 0.35)]
+	for sira in 2:
+		var y := 0.6 if sira == 0 else 0.3
+		var z := -0.1 if sira == 0 else 0.2
+		for k in 3:
+			var x := -0.43 + k * 0.43
+			my.renk = Color(0.78, 0.6, 0.42, 1)
+			my.kutu_tek(Vector3(x, y + 0.07, z), Vector3(0.4, 0.14, 0.28), ah)
+			var c: Color = meyve[rng.randi() % meyve.size()]
+			my.renk = Color(c.r, c.g, c.b, 1)
+			my.kure(Vector3(x, y + 0.15, z), 0.2, Vector3(0.9, 0.35, 0.62), 6, 3, MY.karo("yaprak"))
+	my.renk = eski
+	my.xf = kayit
+
+
+## Fırın/börekçi önü: örtülü küçük tezgâhta ekmekler ve simit yığını.
+static func ekmek_tezgahi(my: MY, p: Vector3, aci: float, rng: RandomNumberGenerator) -> void:
+	var kayit := my.xf
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.xf = my.xf * Transform3D(Basis(Vector3.UP, aci), p)
+	my.renk = Color(0.6, 0.42, 0.28, 1)
+	for sx: float in [-0.5, 0.5]:
+		for sz: float in [-0.18, 0.18]:
+			my.kutu_tek(Vector3(sx, 0.38, sz), Vector3(0.05, 0.76, 0.05), MY.karo("ahsap"))
+	_duz(my, Vector3(0, 0.78, 0), Vector3(1.15, 0.05, 0.5), Color(0.95, 0.93, 0.88))
+	_duz(my, Vector3(0, 0.66, 0.255), Vector3(1.15, 0.2, 0.01), Color(0.85, 0.25, 0.22))
+	for k in 4:
+		my.renk = Color(0.82, 0.58, 0.28, 1).darkened(rng.randf() * 0.15)
+		my.kure(Vector3(-0.4 + k * 0.2, 0.86, -0.08), 0.12, Vector3(0.6, 0.55, 1.4), 6, 3, MY.karo("sus_renkli"))
+	# simit yığını: halkalar küçük kürelerden
+	my.renk = Color(0.72, 0.42, 0.2, 1)
+	for kat in 3:
+		var m := Vector3(0.32, 0.83 + kat * 0.045, 0.08)
+		for k in 7:
+			var a := TAU * k / 7.0
+			my.kure(m + Vector3(cos(a) * 0.09, 0, sin(a) * 0.09), 0.035, Vector3(1, 0.8, 1), 4, 2, MY.karo("sus_renkli"))
+	my.renk = eski
+	my.xf = kayit
+
+
+## Kafe/çay ocağı önü: yuvarlak mermer masa, iki hasır tabure, masada çay.
+static func kafe_masasi(my: MY, p: Vector3, aci: float) -> void:
+	var kayit := my.xf
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.xf = my.xf * Transform3D(Basis(Vector3.UP, aci), p)
+	my.renk = Color(1, 1, 1, 1)
+	my.silindir(Vector3.ZERO, 0.2, 0.2, 0.03, 8, MY.karo("metal"))
+	my.silindir(Vector3(0, 0.03, 0), 0.03, 0.03, 0.66, 5, MY.karo("metal"), false)
+	my.silindir(Vector3(0, 0.69, 0), 0.32, 0.32, 0.04, 10, MY.karo("beyaz"))
+	for sx: float in [-0.55, 0.55]:
+		my.renk = Color(0.55, 0.36, 0.2, 1)
+		for q in 4:
+			var o := Vector3((0.12 if q % 2 == 0 else -0.12), 0.22, (0.12 if q < 2 else -0.12))
+			my.kutu_tek(Vector3(sx, 0, 0) + o, Vector3(0.035, 0.44, 0.035), MY.karo("ahsap"))
+		_duz(my, Vector3(sx, 0.45, 0), Vector3(0.32, 0.05, 0.32), Color(0.88, 0.75, 0.45))
+	my.renk = eski
+	cay_seti(my, Vector3(-0.08, 0.73, 0), 2)
+	my.xf = kayit
+
+
+## Berber direği: kırmızı-beyaz çizgili döner silindir (yerel duvara tutturulmuş).
+static func berber_diregi(my: MY, p: Vector3) -> void:
+	var eski := my.renk
+	var eu := my.u2
+	my.renk = Color(1, 1, 1, 1)
+	my.u2 = Vector2(0.0, (7 + 0.5) / 8.0)
+	my.silindir(p, 0.11, 0.11, 0.8, 8, MY.karo("tente"))
+	my.u2 = eu
+	my.silindir(p + Vector3(0, -0.06, 0), 0.13, 0.13, 0.06, 8, MY.karo("metal"))
+	my.silindir(p + Vector3(0, 0.8, 0), 0.13, 0.13, 0.06, 8, MY.karo("metal"))
+	my.renk = eski

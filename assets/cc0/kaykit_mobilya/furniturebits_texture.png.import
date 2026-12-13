@@ -2,16 +2,6 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7pa7310r7ygk"
-path="res://.godot/imported/furniturebits_texture.png-ee9e356198d9d755fd2a4d11d3ab6d94.ctex"
-metadata={
-"vram_texture": false
-}
-
-[deps]
-
-source_file="res://assets/cc0/kaykit_mobilya/furniturebits_texture.png"
-dest_files=["res://.godot/imported/furniturebits_texture.png-ee9e356198d9d755fd2a4d11d3ab6d94.ctex"]
 
 [params]
 

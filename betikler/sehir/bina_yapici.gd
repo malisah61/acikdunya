@@ -5,6 +5,9 @@ extends RefCounted
 ## Saf fonksiyon: sahne ağacına dokunmaz (arka plan iş parçacığında çalışır).
 
 const MY := preload("res://betikler/sehir/mesh_yapici.gd")
+const ESYA := preload("res://betikler/sehir/sokak_esyasi.gd")
+## Denizliği karo tabanından ~0,73 m yukarıda olan (önüne çiçeklik konabilen) pencereler
+const SAKSILI := ["pencere_a", "pencere_a2", "pencere_c", "pencere_g"]
 
 const BAY := 3.0
 ## Kendi vitrini olmayan dükkânlar hangi vitrini kullanır
@@ -30,6 +33,9 @@ static func bina(my: MY, p: Dictionary, carp: Array, esnaf: Array) -> void:
 	var H := zb + (kat - 1) * kb
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(p.get("tohum", 1))
+	# süs ayrıntıları (çiçeklik, klima, çamaşır, çanak) ayrı sayıdan: eski yerleşim değişmesin
+	var rs := RandomNumberGenerator.new()
+	rs.seed = int(p.get("tohum", 1)) * 31 + 7
 	var merkez := Vector3(p.get("x", 0.0), 0.0, p.get("z", 0.0))
 	var eski_xf := my.xf
 	my.xf = Transform3D(Basis(Vector3.UP, yon * PI / 2.0), merkez)
@@ -104,8 +110,16 @@ static func bina(my: MY, p: Dictionary, carp: Array, esnaf: Array) -> void:
 					karo = "pencere_d"
 				my.u2.x = rng.randf()
 				my.duvar(Vector3(x0, 0, hd), Vector3.RIGHT, bw, y0, y0 + kb, MY.karo(karo))
+				my.u2.x = 0.0
 				if balkon and (b + f) % 2 == 0:
-					_balkon(my, x0 + bw / 2.0, y0, hd, bw)
+					_balkon(my, x0 + bw / 2.0, y0, hd, bw, rs)
+				elif not sanayi and not (f == 1 and dukkan != ""):
+					# (dükkânlı binada birinci kat penceresinin altı tabela bandı: oraya bir şey konmaz)
+					var r := rs.randf()
+					if karo in SAKSILI and r < 0.22:
+						ESYA.pencere_saksisi(my, x0 + bw * 0.27, x0 + bw * 0.73, y0 + 0.72, hd, rs)
+					elif r > 0.84:
+						ESYA.klima(my, x0 + bw / 2.0 + rs.randf_range(-0.3, 0.3), y0 + 0.36, hd)
 		my.u2.x = 0.0
 		# kat kornişleri ve köşe pilastrları
 		for f in range(1, kat):
@@ -246,8 +260,19 @@ static func _gorunur(my: MY, yerel_n: Vector3) -> bool:
 	return (my.xf.basis * yerel_n).z > -0.7
 
 
-static func _balkon(my: MY, x: float, y: float, hd: float, bw: float) -> void:
+static func _balkon(my: MY, x: float, y: float, hd: float, bw: float, rs: RandomNumberGenerator = null) -> void:
 	var bg := bw * 0.78
+	if rs != null:
+		# balkonda saksılar, bazen çamaşır ipi, bazen uydu çanağı
+		if rs.randf() < 0.5:
+			ESYA.saksi_cicek(my, Vector3(x - bg / 2.0 + 0.25, y + 0.16, hd + 0.82), rs, 1.2)
+		if rs.randf() < 0.3:
+			ESYA.saksi_cicek(my, Vector3(x + bg / 2.0 - 0.25, y + 0.16, hd + 0.82), rs, 1.0)
+		var r := rs.randf()
+		if r < 0.3:
+			ESYA.camasir_ipi(my, x - bg / 2.0 + 0.1, x + bg / 2.0 - 0.1, y + 1.75, hd + 0.75, rs)
+		elif r > 0.85:
+			ESYA.uydu_canagi(my, Vector3(x + bg / 2.0 - 0.35, y + 0.16, hd + 0.45))
 	my.kutu_tek(Vector3(x, y + 0.08, hd + 0.55), Vector3(bg, 0.16, 1.1), MY.karo("sus"))
 	var kr := MY.karo_parca("korkuluk", 0.0, 0.55, 1.0, 1.0)
 	my.duvar(Vector3(x - bg / 2.0, 0, hd + 1.1), Vector3.RIGHT, bg, y + 0.16, y + 1.05, kr)

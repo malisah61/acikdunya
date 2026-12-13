@@ -330,6 +330,22 @@ def trafik(sure=30):
     return x
 
 
+def vapur_duduk():
+    """Vapur düdüğü: kalın, buharlı, uzun tek ses (yaklaşık 150 Hz, hafif perde salınımı) + yankı."""
+    sure = 2.6
+    n = int(sure * SR)
+    t = np.arange(n) / SR
+    f = 148 * (1 + 0.004 * np.sin(2 * np.pi * 5 * t))
+    faz = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(faz * k) / k ** 1.1 for k in range(1, 9))
+    x += suzgec(rng.standard_normal(n), alcak=1200, yuksek=300) * 0.25
+    x *= np.minimum(t / 0.12, 1.0) * np.minimum((1.9 - t) / 0.25, 1.0).clip(0, 1)
+    yanki = np.zeros(n)
+    g = int(0.35 * SR)
+    yanki[g:] = x[:-g] * 0.3
+    return suzgec(x + yanki, alcak=2500)
+
+
 if __name__ == "__main__":
     CIKIS = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(CIKIS, exist_ok=True)

@@ -371,5 +371,13 @@
     "sure": 30,
     "cikti": "assets/ses/ortam/trafik.ogg",
     "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
+  },
+  {
+    "ad": "vapur_duduk",
+    "tur": "efekt",
+    "tarif": "deep steam ferry horn, single long blast, harbor echo",
+    "sure": 2.6,
+    "cikti": "assets/ses/efekt/vapur_duduk.ogg",
+    "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
   }
 ]
