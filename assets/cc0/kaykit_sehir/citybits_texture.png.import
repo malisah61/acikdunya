@@ -2,6 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://blkp3tkp4mfib"
+path="res://.godot/imported/citybits_texture.png-3865dba26dabbd3824da84f3299d873c.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://assets/cc0/kaykit_sehir/citybits_texture.png"
+dest_files=["res://.godot/imported/citybits_texture.png-3865dba26dabbd3824da84f3299d873c.ctex"]
 
 [params]
 

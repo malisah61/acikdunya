@@ -2,6 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://d3xo1e3xgpg07"
+path="res://.godot/imported/isik_havuzu.png-1fcec6c44e736838ddeff93b863744ba.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://assets/sehir/isik_havuzu.png"
+dest_files=["res://.godot/imported/isik_havuzu.png-1fcec6c44e736838ddeff93b863744ba.ctex"]
 
 [params]
 

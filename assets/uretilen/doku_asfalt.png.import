@@ -2,6 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dee8rckf5o8l0"
+path.s3tc="res://.godot/imported/doku_asfalt.png-b8efef45aca8bb5e06ccd78d6e938aef.s3tc.ctex"
+path.etc2="res://.godot/imported/doku_asfalt.png-b8efef45aca8bb5e06ccd78d6e938aef.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/uretilen/doku_asfalt.png"
+dest_files=["res://.godot/imported/doku_asfalt.png-b8efef45aca8bb5e06ccd78d6e938aef.s3tc.ctex", "res://.godot/imported/doku_asfalt.png-b8efef45aca8bb5e06ccd78d6e938aef.etc2.ctex"]
 
 [params]
 

@@ -2,6 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://c8p5w1c8orys0"
+path.s3tc="res://.godot/imported/doku_kaldirim.png-1b9ef1097c2e3e6a195249fac8f4d08d.s3tc.ctex"
+path.etc2="res://.godot/imported/doku_kaldirim.png-1b9ef1097c2e3e6a195249fac8f4d08d.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/uretilen/doku_kaldirim.png"
+dest_files=["res://.godot/imported/doku_kaldirim.png-1b9ef1097c2e3e6a195249fac8f4d08d.s3tc.ctex", "res://.godot/imported/doku_kaldirim.png-1b9ef1097c2e3e6a195249fac8f4d08d.etc2.ctex"]
 
 [params]
 

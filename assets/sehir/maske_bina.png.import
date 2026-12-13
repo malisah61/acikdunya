@@ -2,6 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://oqw78bfbg57b"
+path.s3tc="res://.godot/imported/maske_bina.png-63674c77559826b8f7885e7035f0a6b6.s3tc.ctex"
+path.etc2="res://.godot/imported/maske_bina.png-63674c77559826b8f7885e7035f0a6b6.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/sehir/maske_bina.png"
+dest_files=["res://.godot/imported/maske_bina.png-63674c77559826b8f7885e7035f0a6b6.s3tc.ctex", "res://.godot/imported/maske_bina.png-63674c77559826b8f7885e7035f0a6b6.etc2.ctex"]
 
 [params]
 

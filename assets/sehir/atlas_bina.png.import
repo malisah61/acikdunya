@@ -2,6 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://cp0smm1jjp14v"
+path.s3tc="res://.godot/imported/atlas_bina.png-7e9ba5e9b7c21bb36c69006e66f961a1.s3tc.ctex"
+path.etc2="res://.godot/imported/atlas_bina.png-7e9ba5e9b7c21bb36c69006e66f961a1.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/sehir/atlas_bina.png"
+dest_files=["res://.godot/imported/atlas_bina.png-7e9ba5e9b7c21bb36c69006e66f961a1.s3tc.ctex", "res://.godot/imported/atlas_bina.png-7e9ba5e9b7c21bb36c69006e66f961a1.etc2.ctex"]
 
 [params]
 
