@@ -59,7 +59,7 @@ Sonra bu depoda Settings → Secrets and variables → Actions → New repositor
 - Sokak lambaları gerçek ışık değil: en yakın 12 lambanın ışık lekesi gölgelendiricide hesaplanır. Pencerelerin gece yanması da gölgelendiricide.
 - Oyuncu ile kamera arasına giren duvar ve çatılar gölgelendiricide delinir (oyuncu hep görünür).
 - Karakterler iskeletli tek mesh; uzaktaki sakinler canlandırılmaz ve gölge çizmez.
-- Ölçüm: `godot --headless -- --performans` (Derle iş akışında her gönderimde çalışır, sonuç iş özetinde). Son ölçüm (masaüstü, başsız): ort. 6,9 ms/kare, %99 = 6,9 ms, 26.700 karede 33 ms üstü 1 kare; parça üretimi arka planda ort. 5,3 ms, sahneye ekleme adımı ort. 0,3 ms.
+- Ölçüm: `godot --headless -- --performans` (Derle iş akışında her gönderimde çalışır, sonuç iş özetinde). Son ölçüm (GitHub derleme makinesi, 13 Aralık): 26.729 kare, ort. 6,9 ms/kare, en kötü 7,4 ms, **33 ms üstü kare yok**; parça üretimi arka planda ort. 4,9 ms, sahneye ekleme adımı ort. 0,2 ms (en çok 1,1 ms).
 
 ## Yol haritası
 1. Atölyeden 3D karakter (görsel → 3D → iskelet) ve fotoğraftan sana benzeyen oyuncu modeli
