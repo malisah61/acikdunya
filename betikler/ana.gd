@@ -214,7 +214,7 @@ func _ice_girdi(a) -> void:
 	elif a.ad == "KAHVEHANE" and Oyun.hava == "yagmur":
 		Ses.soz("kahveci_riza_yagmur", 0.8)
 		Oyun.mesaj.emit("Rıza Usta: \"Gel evlat, otur şöyle. Yağmur dinene kadar bir çay içeriz.\"")
-	elif a.ad == "FIRIN":
+	elif a.ad == "FIRIN" or a.ad == "BERBER":
 		Ses.cal("bakkal_zili", kapi, 0.1)
 
 
@@ -462,6 +462,7 @@ const ONIZ := [
 	[Vector3(-14, 0, -63), 20.0, 22 * 60, "08_carsi_gece"],
 	[Vector3(46.5, 0, -15), 11.0, 8 * 60, "09_firin_ici"],
 	[Vector3(-117, 0, 118), 26.0, 16 * 60, "10_trafik_kavsak"],
+	[Vector3(-14, 0, -12), 11.0, 10 * 60, "11_berber_ici"],
 ]
 
 

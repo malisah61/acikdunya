@@ -30,14 +30,19 @@ const MESLEKLER := {
 		"basamak": [["Çaycı Çırağı", 0, 110], ["Garson", 4, 150], ["Ocakbaşı Ustası", 10, 200]]},
 	"firin_is": {"ad": "Fırın", "is": "Hamur yoğur, simit diz", "bitti": "Fırın mesaisi", "saat": 4, "enerji": 30,
 		"basamak": [["Fırın Çırağı", 0, 140], ["Hamurkâr", 4, 190], ["Fırın Ustası", 10, 250]]},
+	"berber_is": {"ad": "Berber", "is": "Müşteri tıraşla", "bitti": "Berber mesaisi", "saat": 3, "enerji": 25,
+		"basamak": [["Berber Çırağı", 0, 120], ["Kalfa", 4, 170], ["Berber Ustası", 10, 230]]},
 }
+## Berberde sırayla yapılan saç modelleri (SAC_MODELLERI sırası; başörtüsü berberde değişmez)
+const BERBER_SACLARI := [0, 1, 2, 4, 5]
 
 ## Esnafla dostluk: her alışveriş/mesai +1 puan. [ad, gereken puan]
 const DOSTLUK_SEVIYELERI := [["Tanıdık", 0], ["Ahbap", 5], ["Dost", 15]]
-const ESNAF := {"bakkal_hasan": "Bakkal Hasan Amca", "kahveci_riza": "Kahveci Rıza Usta", "doktor_selin": "Dr. Selin", "firinci_kemal": "Fırıncı Kemal Usta"}
+const ESNAF := {"bakkal_hasan": "Bakkal Hasan Amca", "kahveci_riza": "Kahveci Rıza Usta", "doktor_selin": "Dr. Selin", "firinci_kemal": "Fırıncı Kemal Usta",
+	"berber_cemil": "Berber Cemil Usta"}
 ## Hangi eylem hangi esnafla yapılır
 const EYLEM_ESNAF := {"simit": "bakkal_hasan", "bakkal_is": "bakkal_hasan", "cay": "kahveci_riza", "garson": "kahveci_riza", "nobet": "doktor_selin",
-	"ekmek": "firinci_kemal", "firin_is": "firinci_kemal"}
+	"ekmek": "firinci_kemal", "firin_is": "firinci_kemal", "tiras": "berber_cemil", "berber_is": "berber_cemil"}
 ## Günlük görev havuzu: her yeni gün 3 tanesi seçilir (Stardew'deki ilan panosu gibi)
 const GOREV_HAVUZU := [
 	{"id": "simit", "ad": "Bakkaldan simit al", "hedef": 2, "odul": 30},
@@ -48,6 +53,8 @@ const GOREV_HAVUZU := [
 	{"id": "bakkal_is", "ad": "Bakkalda rafları diz", "hedef": 1, "odul": 50},
 	{"id": "ekmek", "ad": "Fırından taze ekmek al", "hedef": 1, "odul": 25},
 	{"id": "firin_is", "ad": "Fırında mesai yap", "hedef": 1, "odul": 55},
+	{"id": "tiras", "ad": "Berberde tıraş ol", "hedef": 1, "odul": 30},
+	{"id": "berber_is", "ad": "Berberde çıraklık yap", "hedef": 1, "odul": 50},
 	{"id": "gez", "ad": "Çarşıya ya da sahile git", "hedef": 1, "odul": 35},
 ]
 const GOREV_HEPSI_ODUL := 50
@@ -68,8 +75,8 @@ var konum_kayitli := false
 var duraklat := false
 var _kayit_sayaci := 0.0
 ## Her meslekte tamamlanan iş sayısı (kariyer basamağını belirler)
-var is_sayilari := {"nobet": 0, "bakkal_is": 0, "garson": 0, "firin_is": 0}
-var dostluk := {"bakkal_hasan": 0, "kahveci_riza": 0, "doktor_selin": 0, "firinci_kemal": 0}
+var is_sayilari := {"nobet": 0, "bakkal_is": 0, "garson": 0, "firin_is": 0, "berber_is": 0}
+var dostluk := {"bakkal_hasan": 0, "kahveci_riza": 0, "doktor_selin": 0, "firinci_kemal": 0, "berber_cemil": 0}
 ## Bugünün görevleri: [{id, ad, hedef, n, odul}] ve hangi güne ait oldukları
 var gorevler: Array = []
 var gorev_gunu := 0
@@ -273,7 +280,25 @@ func eylem(ad: String) -> bool:
 				ek = "\nTeyze için de sıcak bir ekmek aldın. Şimdi ona götür!"
 			mesaj.emit("Fırından sıcacık ekmek aldın, yarısını yolda yedin! (-%d TL)%s%s%s" % [f, _dost_artir("firinci_kemal"), ek, gorev_ilerle("ekmek")])
 			return false
-		"nobet", "bakkal_is", "garson", "firin_is":
+		"tiras":
+			var f := fiyat("tiras")
+			if para < f:
+				mesaj.emit("Tıraş %d TL, paran yetmiyor. Berberde çıraklık yaparak kazanabilirsin." % f)
+				return false
+			para -= f
+			var sm := int(karakter.get("sac_model", 0))
+			var i := BERBER_SACLARI.find(sm)
+			var yeni: int = BERBER_SACLARI[(i + 1) % BERBER_SACLARI.size()]
+			karakter["sac_model"] = yeni
+			enerji = minf(enerji + 6.0, 100.0)
+			ilerle(30.0)
+			Ses.cal("kasa_para")
+			karakter_degisti.emit()
+			mesaj.emit("Cemil Usta saçını kesti: %s! Ferahladın. (-%d TL)%s%s" % [SAC_MODELLERI[yeni], f, _dost_artir("berber_cemil"), gorev_ilerle("tiras")])
+			Ses.soz("berber_cemil_tesekkur", 0.4)
+			kaydet()
+			return false
+		"nobet", "bakkal_is", "garson", "firin_is", "berber_is":
 			return _calis(ad)
 	return false
 
@@ -365,6 +390,8 @@ func fiyat(ad: String) -> int:
 			return 8 if dostluk_seviye("kahveci_riza") >= 1 else 10
 		"ekmek":
 			return 12 if dostluk_seviye("firinci_kemal") >= 1 else 15
+		"tiras":
+			return 50 if dostluk_seviye("berber_cemil") >= 1 else 60
 	return 0
 
 
@@ -376,6 +403,8 @@ func eylem_metni(ad: String, varsayilan: String) -> String:
 		return "Çay iç (%d TL)" % fiyat("cay")
 	if ad == "ekmek":
 		return "Taze ekmek al (%d TL)" % fiyat("ekmek")
+	if ad == "tiras":
+		return "Saç tıraşı ol (%d TL) — şimdi: %s" % [fiyat("tiras"), SAC_MODELLERI[int(karakter.get("sac_model", 0)) % SAC_MODELLERI.size()]]
 	if not MESLEKLER.has(ad):
 		return varsayilan
 	var m: Dictionary = MESLEKLER[ad]

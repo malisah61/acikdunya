@@ -506,6 +506,9 @@ static func esnaf_gorunum(kim: String, r: RandomNumberGenerator) -> Dictionary:
 		"firinci_kemal":
 			return {"ten": TEN[2], "sac": SAC[0], "sac_model": 0, "biyik": true, "ust": "onluk", "ust_renk": Color(0.96, 0.96, 0.94),
 				"ic_renk": Color(0.96, 0.96, 0.94), "alt_renk": Color(0.3, 0.3, 0.32), "sapka": "asci", "kilo": 1.12}
+		"berber_cemil":
+			return {"ten": TEN[1], "sac": SAC[0], "sac_model": 0, "biyik": true, "ust": "onluk", "ust_renk": Color(0.97, 0.97, 0.97),
+				"ic_renk": Color(0.25, 0.3, 0.45), "alt_renk": Color(0.15, 0.15, 0.18), "kilo": 1.0, "boy": 1.02}
 		"kasap", "berber", "kuafor":
 			var g := sakin_gorunum("genc", r)
 			g.merge({"ust": "doktor" if kim != "berber" else "onluk", "ust_renk": Color(0.96, 0.96, 0.96), "ic_renk": Color(0.85, 0.3, 0.3) if kim == "kasap" else Color(0.3, 0.4, 0.6), "biyik": true}, true)

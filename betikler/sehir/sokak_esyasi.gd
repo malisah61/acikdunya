@@ -421,3 +421,53 @@ static func berber_diregi(my: MY, p: Vector3) -> void:
 	my.silindir(p + Vector3(0, -0.06, 0), 0.13, 0.13, 0.06, 8, MY.karo("metal"))
 	my.silindir(p + Vector3(0, 0.8, 0), 0.13, 0.13, 0.06, 8, MY.karo("metal"))
 	my.renk = eski
+
+
+## Berber koltuğu (CC0 hazır model bulunamadı → koddan): krom ayak, kırmızı deri oturak, sırt ve kafalık,
+## kolçaklar, ayaklık. p: taban ortası, ön yön yerel +Z (aci ile döner).
+static func berber_koltugu(my: MY, p: Vector3, aci := 0.0) -> void:
+	var kayit := my.xf
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.xf = my.xf * Transform3D(Basis(Vector3.UP, aci), p)
+	var krom := Color(0.78, 0.8, 0.84)
+	var deri := Color(0.62, 0.1, 0.1)
+	my.renk = Color(krom.r, krom.g, krom.b, 1)
+	my.silindir(Vector3.ZERO, 0.32, 0.34, 0.05, 10, MY.karo("sus_renkli"))
+	my.silindir(Vector3(0, 0.05, 0), 0.06, 0.06, 0.35, 8, MY.karo("sus_renkli"))
+	_duz(my, Vector3(0, 0.42, 0), Vector3(0.6, 0.06, 0.6), krom)
+	_duz(my, Vector3(0, 0.52, 0.02), Vector3(0.56, 0.14, 0.56), deri)
+	_duz(my, Vector3(0, 0.95, -0.26), Vector3(0.54, 0.78, 0.12), deri)
+	_duz(my, Vector3(0, 1.42, -0.27), Vector3(0.28, 0.16, 0.1), deri)
+	for s: float in [-1.0, 1.0]:
+		_duz(my, Vector3(0.31 * s, 0.72, 0.02), Vector3(0.08, 0.06, 0.5), deri)
+		_duz(my, Vector3(0.31 * s, 0.62, 0.2), Vector3(0.04, 0.2, 0.04), krom)
+	_duz(my, Vector3(0, 0.25, 0.42), Vector3(0.4, 0.04, 0.2), krom)
+	_duz(my, Vector3(0, 0.35, 0.33), Vector3(0.04, 0.2, 0.04), krom)
+	my.renk = eski
+	my.xf = kayit
+
+
+## Berber aynası ve tezgâhı (duvara dayalı): ahşap çerçeveli büyük ayna, mermer tezgâh, şişeler, makas, havlu.
+static func berber_aynasi(my: MY, p: Vector3, aci := 0.0) -> void:
+	var kayit := my.xf
+	var eski := my.renk
+	my.u2.x = 0.0
+	my.xf = my.xf * Transform3D(Basis(Vector3.UP, aci), p)
+	my.renk = Color(0.55, 0.36, 0.22, 1)
+	my.kutu_tek(Vector3(0, 0.42, 0.22), Vector3(1.5, 0.84, 0.44), MY.karo("ahsap"))
+	_duz(my, Vector3(0, 0.86, 0.23), Vector3(1.56, 0.04, 0.48), Color(0.93, 0.92, 0.9))
+	my.renk = Color(0.55, 0.36, 0.22, 1)
+	my.kutu_tek(Vector3(0, 1.65, 0.03), Vector3(1.3, 1.3, 0.06), MY.karo("ahsap"))
+	my.renk = Color(1, 1, 1, 1)
+	my.u2.x = 0.0
+	_duz(my, Vector3(0, 1.65, 0.065), Vector3(1.14, 1.14, 0.02), Color(0.72, 0.84, 0.9))
+	_duz(my, Vector3(-0.25, 1.85, 0.078), Vector3(0.08, 0.5, 0.01), Color(0.92, 0.96, 1.0))
+	var sise := [Color(0.2, 0.55, 0.3), Color(0.75, 0.55, 0.15), Color(0.2, 0.35, 0.7), Color(0.9, 0.9, 0.9)]
+	for k in 4:
+		my.renk = Color(sise[k].r, sise[k].g, sise[k].b, 1)
+		my.silindir(Vector3(-0.6 + k * 0.12, 0.88, 0.36), 0.035, 0.035, 0.18 + (k % 2) * 0.06, 6, MY.karo("sus_renkli"))
+	_duz(my, Vector3(0.45, 0.9, 0.3), Vector3(0.36, 0.04, 0.26), Color(0.95, 0.95, 0.95))
+	_duz(my, Vector3(0.1, 0.885, 0.32), Vector3(0.16, 0.015, 0.03), Color(0.75, 0.77, 0.8))
+	my.renk = eski
+	my.xf = kayit

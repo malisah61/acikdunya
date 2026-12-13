@@ -142,6 +142,7 @@ static func giris_binasi(kok: Node3D, p: Dictionary, sonuc: Dictionary) -> Node3
 	alt.renk = ic.darkened(0.45)
 	alt.kutu_tek(Vector3(0, 0.06, -hd + 0.06), Vector3(w - 0.1, 0.12, 0.06), MY.karo("sus_renkli"))
 	var mi_alt := MeshInstance3D.new()
+	mi_alt.name = "Alt"
 	mi_alt.mesh = alt.mesh(KAYNAK.bina_mat)
 	n.add_child(mi_alt)
 	# 2) içeri girince gizlenen: ön cephe, üst katlar, çatı, tabela, tente
@@ -205,6 +206,7 @@ static func giris_binasi(kok: Node3D, p: Dictionary, sonuc: Dictionary) -> Node3
 	cs2.position.y = zb / 2.0
 	a.add_child(cs2)
 	a.gizlenecekler = [mi_ust]
+	a.yari = Vector2(hw, hd)
 	a.ad = String(p.get("tabela_ad", ""))
 	n.add_child(a)
 	sonuc["ic_mekanlar"].append(a)
@@ -309,8 +311,26 @@ static func kur(kok: Node3D) -> Dictionary:
 	PARCA._zq(dis_kk, "tas", -31.1, -9.0, -28.9, -8.0, 0.05)
 	BINA.bina(dis, {"x": -46.0, "z": -14.0, "w": 10.0, "d": 10.0, "kat": 3, "duvar": Color(0.94, 0.72, 0.62), "ikinci": 0,
 		"pencere": "pencere_b", "pencere2": "pencere_f", "cumba": true, "cati": "kiremit", "tohum": 51}, dis_kk["carp"], dis_kk["esnaf"])
-	BINA.bina(dis, {"x": -14.0, "z": -14.0, "w": 10.0, "d": 10.0, "kat": 4, "duvar": Color(0.78, 0.84, 0.9), "ikinci": 6,
-		"pencere": "pencere_e", "pencere2": "pencere_c", "dukkan": "berber", "tente": true, "balkon": true, "cati": "duz", "tohum": 52}, dis_kk["carp"], dis_kk["esnaf"])
+	# ---------------- BERBER (bakkalın doğusu): içine girilen dükkân — saç tıraşı ve berber çıraklığı
+	var berber := giris_binasi(kok, {"x": -14.0, "z": -14.0, "w": 10.0, "d": 10.0, "kat": 4, "zb": 3.9, "duvar": Color(0.78, 0.84, 0.9),
+		"ikinci": 6, "pencere": "pencere_e", "pencere2": "pencere_c", "dukkan": "berber", "tente": true, "balkon": true, "cati": "duz",
+		"tohum": 52, "ic_renk": Color(0.93, 0.95, 0.96), "taban": "karo", "tabela_ad": "BERBER", "ad": "BERBER"}, sonuc)
+	esyalar(berber, [["koltuk", Vector3(3.6, 0, 2.6), -PI / 2.0], ["koltuk", Vector3(3.6, 0, 1.2), -PI / 2.0],
+		["sehpa", Vector3(3.9, 0, -0.4), 0.0], ["kitaplar", Vector3(3.9, 0.42, -0.4), 0.3], ["tablo", Vector3(4.85, 1.6, 1.9), -PI / 2.0],
+		["kaktus", Vector3(4.3, 0, -3.9), 0.0], ["lambader", Vector3(-4.4, 0, 3.4), 0.0], ["dolap_kucuk", Vector3(1.4, 0, -4.3), 0.0]])
+	var brm := MY.new()
+	ESYA.berber_aynasi(brm, Vector3(-3.2, 0, -4.95), 0.0)
+	ESYA.berber_aynasi(brm, Vector3(-1.2, 0, -4.95), 0.0)
+	ESYA.berber_koltugu(brm, Vector3(-3.2, 0, -3.3), PI)
+	ESYA.berber_koltugu(brm, Vector3(-1.2, 0, -3.3), PI)
+	ESYA.berber_diregi(brm, Vector3(-4.6, 1.2, -4.75))
+	ESYA.saksi_cicek(brm, Vector3(4.4, 0, 3.6), RandomNumberGenerator.new(), 1.8)
+	_ic_atlas(berber, brm)
+	oturan(berber, Vector3(-1.2, 0.15, -3.25), PI, "memur", 77)
+	esnaf_koy(berber, Vector3(-0.5, 0, -2.2), PI * 0.85, "berber_cemil", "berber")
+	bolge(berber, Vector3(-3.2, 1, -2.2), Vector3(2.0, 2, 2.0), "tiras", "Saç tıraşı ol (60 TL)", sonuc, "berber_cemil", "Berber Cemil Usta")
+	bolge(berber, Vector3(0.6, 1, 0.2), Vector3(2.4, 2, 1.8), "berber_is", "Müşteri tıraşla", sonuc, "berber_cemil", "Berber Cemil Usta")
+	PARCA._zq(dis_kk, "tas", -15.1, -9.0, -12.9, -8.0, 0.05)
 	# park: çimen, havuzlu çeşme, banklar, ağaçlar (memurun cüzdanı buraya düşer)
 	ESYA.cesme(dis, Vector3(-30, 0, -38), 2.4)
 	dis_kk["carp"].append([Vector3(-30, 0.6, -38), Vector3(4.8, 1.2, 4.8)])
@@ -418,4 +438,12 @@ static func kur(kok: Node3D) -> Dictionary:
 		sb.add_child(cs)
 	dk.add_child(sb)
 	sonuc["lamba_noktalari"] = dis_kk["lambalar"]
+	# iç mekân içeriği (dışarıdayken gizlenebilir): eşyalar, iç atlas, taban, esnaf, oturanlar, eylem halkaları
+	for a in sonuc["ic_mekanlar"]:
+		var n: Node = a.get_parent()
+		for ch in n.get_children():
+			if ch == a or ch is StaticBody3D or ch is Light3D or ch.name == "Alt" or ch.name == "Ust":
+				continue
+			if ch is Node3D:
+				a.ic_icerik.append(ch)
 	return sonuc

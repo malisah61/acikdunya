@@ -7,7 +7,8 @@ signal eylem_istendi
 const JOYSTICK := preload("res://betikler/joystick.gd")
 const HARITA_MINI := preload("res://betikler/harita_mini.gd")
 const EYLEM_IKONU := {"uyu": "ikon_yatak", "simit": "ikon_simit", "cay": "ikon_cay", "nobet": "ikon_nobet", "bakkal_is": "ikon_raf",
-	"garson": "ikon_tepsi", "ekmek": "ikon_ekmek", "firin_is": "ikon_ekmek"}
+	"garson": "ikon_tepsi", "ekmek": "ikon_ekmek", "firin_is": "ikon_ekmek",
+	"tiras": "ikon_makas", "berber_is": "ikon_makas"}
 ## Yan görevin küçük ikonu (sol üst panelde görev satırının başında)
 const GOREV_IKONU := {"ekmek": "ikon_ekmek", "ekmek_alindi": "ikon_ekmek", "cuzdan": "ikon_cuzdan", "cuzdan_bulundu": "ikon_cuzdan", "yemek": "ikon_sefertasi", "yemek_alindi": "ikon_sefertasi"}
 
