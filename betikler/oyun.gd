@@ -17,7 +17,9 @@ const TEN_RENKLERI := [Color(1.0, 0.87, 0.74), Color(0.94, 0.76, 0.6), Color(0.8
 const SAC_RENKLERI := [Color(0.08, 0.06, 0.05), Color(0.3, 0.18, 0.1), Color(0.55, 0.35, 0.18), Color(0.85, 0.7, 0.4), Color(0.62, 0.62, 0.62)]
 const GOMLEK_RENKLERI := [Color(0.2, 0.4, 0.75), Color(0.88, 0.88, 0.88), Color(0.7, 0.15, 0.15), Color(0.2, 0.55, 0.3), Color(0.15, 0.15, 0.18), Color(0.9, 0.6, 0.15)]
 const PANTOLON_RENKLERI := [Color(0.15, 0.2, 0.35), Color(0.12, 0.12, 0.12), Color(0.45, 0.38, 0.28), Color(0.35, 0.35, 0.38)]
-const SAC_MODELLERI := ["Kısa", "Uzun", "Kel"]
+const SAC_MODELLERI := ["Kısa", "Uzun", "Kel", "Başörtüsü", "Topuz", "Kıvırcık"]
+const UST_GIYSILER := ["Gömlek", "Tişört", "Ceket", "Hırka", "Yelek", "Mont"]
+const UST_TURLERI := ["gomlek", "tisort", "ceket", "hirka", "yelek", "mont"]
 ## Meslekler ve kariyer basamakları: [unvan, gereken iş sayısı, iş başı ücret TL]
 const MESLEKLER := {
 	"nobet": {"ad": "Hastane", "is": "Nöbete gir", "bitti": "Nöbet", "saat": 8, "enerji": 50,
@@ -26,13 +28,16 @@ const MESLEKLER := {
 		"basamak": [["Çırak", 0, 150], ["Tezgâhtar", 4, 200], ["Kalfa", 10, 260]]},
 	"garson": {"ad": "Kahvehane", "is": "Garsonluk yap", "bitti": "Mesai", "saat": 3, "enerji": 25,
 		"basamak": [["Çaycı Çırağı", 0, 110], ["Garson", 4, 150], ["Ocakbaşı Ustası", 10, 200]]},
+	"firin_is": {"ad": "Fırın", "is": "Hamur yoğur, simit diz", "bitti": "Fırın mesaisi", "saat": 4, "enerji": 30,
+		"basamak": [["Fırın Çırağı", 0, 140], ["Hamurkâr", 4, 190], ["Fırın Ustası", 10, 250]]},
 }
 
 ## Esnafla dostluk: her alışveriş/mesai +1 puan. [ad, gereken puan]
 const DOSTLUK_SEVIYELERI := [["Tanıdık", 0], ["Ahbap", 5], ["Dost", 15]]
-const ESNAF := {"bakkal_hasan": "Bakkal Hasan Amca", "kahveci_riza": "Kahveci Rıza Usta", "doktor_selin": "Dr. Selin"}
+const ESNAF := {"bakkal_hasan": "Bakkal Hasan Amca", "kahveci_riza": "Kahveci Rıza Usta", "doktor_selin": "Dr. Selin", "firinci_kemal": "Fırıncı Kemal Usta"}
 ## Hangi eylem hangi esnafla yapılır
-const EYLEM_ESNAF := {"simit": "bakkal_hasan", "bakkal_is": "bakkal_hasan", "cay": "kahveci_riza", "garson": "kahveci_riza", "nobet": "doktor_selin"}
+const EYLEM_ESNAF := {"simit": "bakkal_hasan", "bakkal_is": "bakkal_hasan", "cay": "kahveci_riza", "garson": "kahveci_riza", "nobet": "doktor_selin",
+	"ekmek": "firinci_kemal", "firin_is": "firinci_kemal"}
 ## Günlük görev havuzu: her yeni gün 3 tanesi seçilir (Stardew'deki ilan panosu gibi)
 const GOREV_HAVUZU := [
 	{"id": "simit", "ad": "Bakkaldan simit al", "hedef": 2, "odul": 30},
@@ -41,6 +46,9 @@ const GOREV_HAVUZU := [
 	{"id": "selam", "ad": "Komşularla selamlaş", "hedef": 5, "odul": 40},
 	{"id": "teyze", "ad": "Bir teyzeyle laflaş", "hedef": 1, "odul": 30},
 	{"id": "bakkal_is", "ad": "Bakkalda rafları diz", "hedef": 1, "odul": 50},
+	{"id": "ekmek", "ad": "Fırından taze ekmek al", "hedef": 1, "odul": 25},
+	{"id": "firin_is", "ad": "Fırında mesai yap", "hedef": 1, "odul": 55},
+	{"id": "gez", "ad": "Çarşıya ya da sahile git", "hedef": 1, "odul": 35},
 ]
 const GOREV_HEPSI_ODUL := 50
 ## Mahalledeki itibar (komşuluk puanı) basamakları
@@ -51,7 +59,8 @@ var dakika := 8.0 * 60.0
 var para := 250
 var tokluk := 80.0
 var enerji := 90.0
-var karakter := {"isim": "Mehmet Ali", "ten": 1, "sac": 0, "sac_model": 0, "gomlek": 0, "pantolon": 0, "sakal": false}
+var karakter := {"isim": "Mehmet Ali", "ten": 1, "sac": 0, "sac_model": 0, "gomlek": 0, "pantolon": 0, "sakal": false,
+	"ust_tur": 0, "biyik": false, "gozluk": false}
 var karakter_hazir := false
 var oyuncu_konum := Vector3.ZERO
 var konum_kayitli := false
@@ -59,8 +68,8 @@ var konum_kayitli := false
 var duraklat := false
 var _kayit_sayaci := 0.0
 ## Her meslekte tamamlanan iş sayısı (kariyer basamağını belirler)
-var is_sayilari := {"nobet": 0, "bakkal_is": 0, "garson": 0}
-var dostluk := {"bakkal_hasan": 0, "kahveci_riza": 0, "doktor_selin": 0}
+var is_sayilari := {"nobet": 0, "bakkal_is": 0, "garson": 0, "firin_is": 0}
+var dostluk := {"bakkal_hasan": 0, "kahveci_riza": 0, "doktor_selin": 0, "firinci_kemal": 0}
 ## Bugünün görevleri: [{id, ad, hedef, n, odul}] ve hangi güne ait oldukları
 var gorevler: Array = []
 var gorev_gunu := 0
@@ -248,7 +257,23 @@ func eylem(ad: String) -> bool:
 			Ses.cal("cay_kasik")
 			mesaj.emit("Bir çay içtin, açıldın. (-%d TL)%s%s" % [f, _dost_artir("kahveci_riza"), gorev_ilerle("cay")])
 			return false
-		"nobet", "bakkal_is", "garson":
+		"ekmek":
+			var f := fiyat("ekmek")
+			if para < f:
+				mesaj.emit("Paran yetmiyor! Fırında mesai yaparak kazanabilirsin.")
+				return false
+			para -= f
+			tokluk = minf(tokluk + 22.0, 100.0)
+			ilerle(5.0)
+			Ses.cal("kasa_para")
+			Ses.cal("yeme", null, 0.05, -2.0)
+			var ek := ""
+			if yan_gorev == "ekmek":
+				yan_gorev = "ekmek_alindi"
+				ek = "\nTeyze için de sıcak bir ekmek aldın. Şimdi ona götür!"
+			mesaj.emit("Fırından sıcacık ekmek aldın, yarısını yolda yedin! (-%d TL)%s%s%s" % [f, _dost_artir("firinci_kemal"), ek, gorev_ilerle("ekmek")])
+			return false
+		"nobet", "bakkal_is", "garson", "firin_is":
 			return _calis(ad)
 	return false
 
@@ -338,6 +363,8 @@ func fiyat(ad: String) -> int:
 			return 20 if dostluk_seviye("bakkal_hasan") >= 1 else 25
 		"cay":
 			return 8 if dostluk_seviye("kahveci_riza") >= 1 else 10
+		"ekmek":
+			return 12 if dostluk_seviye("firinci_kemal") >= 1 else 15
 	return 0
 
 
@@ -347,6 +374,8 @@ func eylem_metni(ad: String, varsayilan: String) -> String:
 		return "Simit + ayran al (%d TL)" % fiyat("simit")
 	if ad == "cay":
 		return "Çay iç (%d TL)" % fiyat("cay")
+	if ad == "ekmek":
+		return "Taze ekmek al (%d TL)" % fiyat("ekmek")
 	if not MESLEKLER.has(ad):
 		return varsayilan
 	var m: Dictionary = MESLEKLER[ad]
@@ -381,7 +410,7 @@ func telefon_metni() -> String:
 		s += "%s %s (%d/%d) — %d TL\n" % ["[x]" if tamam else "[ ]", g["ad"], mini(int(g["n"]), int(g["hedef"])), int(g["hedef"]), int(g["odul"])]
 	s += "Hepsini bitirirsen +%d TL ödül.\n" % GOREV_HEPSI_ODUL
 	if yan_gorev == "ekmek":
-		s += "» Yan görev: Teyze için bakkaldan ekmek al (alışverişte).\n"
+		s += "» Yan görev: Teyze için bakkaldan ya da fırından ekmek al.\n"
 	elif yan_gorev == "ekmek_alindi":
 		s += "» Yan görev: Ekmeği mahalledeki teyzeye götür (yanına git).\n"
 	elif yan_gorev == "cuzdan":
@@ -400,7 +429,7 @@ func telefon_metni() -> String:
 	elif enerji < 30.0:
 		s += "Yorgunsun: evde uyu ya da kahvehanede çay iç."
 	elif para < 50:
-		s += "Para azaldı: hastanede nöbet, bakkalda ya da kahvehanede mesai."
+		s += "Para azaldı: hastanede nöbet, bakkalda, fırında ya da kahvehanede mesai."
 	elif hava == "yagmur":
 		s += "Yağmur yağıyor: dışarıda ıslanınca daha çabuk yorulursun. Kahvehanede çay içip bekle."
 	elif gece_mi():

@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Oyuncu: klavye (WASD / oklar, Shift koşu) veya dokunmatik joystick ile yürür.
 
 const Karakter := preload("res://betikler/karakter.gd")
-const Dunya := preload("res://betikler/dunya.gd")
+const H := preload("res://betikler/sehir/harita.gd")
 const YURUME := 4.5
 const KOSMA := 7.5
 
@@ -43,9 +43,16 @@ func gorunumu_yenile() -> void:
 		yon = model.rotation.y
 		model.queue_free()
 	var k: Dictionary = Oyun.karakter
-	model = Karakter.olustur(
-		Oyun.renk(Oyun.TEN_RENKLERI, k["ten"]), Oyun.renk(Oyun.SAC_RENKLERI, k["sac"]), int(k["sac_model"]),
-		Oyun.renk(Oyun.GOMLEK_RENKLERI, k["gomlek"]), Oyun.renk(Oyun.PANTOLON_RENKLERI, k["pantolon"]), bool(k["sakal"]))
+	var ust: String = Oyun.UST_TURLERI[posmod(int(k.get("ust_tur", 0)), Oyun.UST_TURLERI.size())]
+	var renk := Oyun.renk(Oyun.GOMLEK_RENKLERI, k["gomlek"])
+	model = Karakter.yap({
+		"ten": Oyun.renk(Oyun.TEN_RENKLERI, k["ten"]), "sac": Oyun.renk(Oyun.SAC_RENKLERI, k["sac"]),
+		"sac_model": posmod(int(k["sac_model"]), Oyun.SAC_MODELLERI.size()), "ust": ust, "ust_renk": renk,
+		"ic_renk": Color(0.95, 0.95, 0.95) if renk.get_luminance() < 0.7 else Color(0.3, 0.4, 0.6),
+		"kravat": Color(0.55, 0.12, 0.15) if ust == "ceket" else Color(0, 0, 0, 0),
+		"alt_renk": Oyun.renk(Oyun.PANTOLON_RENKLERI, k["pantolon"]), "sakal": bool(k["sakal"]),
+		"biyik": bool(k.get("biyik", false)), "gozluk": bool(k.get("gozluk", false)),
+		"esarp": renk.lightened(0.2)})
 	model.rotation.y = yon
 	add_child(model)
 	etiket.text = str(k["isim"])
@@ -94,9 +101,11 @@ func _zemin() -> String:
 	if Ses.ic_mekan > 0:
 		return "ev"
 	var p := global_position
-	for r in Dunya.YOLLAR:
-		if absf(p.x - r) < Dunya.YOL_EN / 2.0 + 2.0 or absf(p.z - r) < Dunya.YOL_EN / 2.0 + 2.0:
-			return "asfalt"
+	if H.yolda_mi(p):
+		return "asfalt"
 	if p.x > 10.0 and p.x < 50.0 and p.z > 9.0 and p.z < 33.0:
+		return "asfalt"
+	var semt := H.semt(p)
+	if semt in ["carsi", "meydan", "sanayi"] or (semt == "sahil" and fposmod(p.z, H.PARCA) > 20.0):
 		return "asfalt"
 	return "cim"

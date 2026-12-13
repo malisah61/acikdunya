@@ -1,14 +1,15 @@
 extends Node3D
-## Mahalle sakini: gündüz kaldırımlarda dolaşır, gece evine (başladığı köşeye) dönüp kaybolur.
+## Şehir sakini: büyük haritanın kaldırım ağında (her kavşağın dört köşesi) dolaşır.
+## Kalabalık yöneticisi (kalabalik.gd) uzaklaşanı oyuncunun çevresine geri getirir; gece ve yağmurda evine çekilir.
 
 const Karakter := preload("res://betikler/karakter.gd")
+const H := preload("res://betikler/sehir/harita.gd")
 
-var hatlar: Array = []
 var hiz := 1.4
 var model: Node3D
-var _i := 0
-var _j := 0
-var _ev := Vector2i.ZERO
+## Bulunduğu ve gittiği düğüm: Vector3i(kavşak i, kavşak j, köşe k)
+var dugum := Vector3i.ZERO
+var _onceki := Vector3i(99999, 0, 0)
 var _hedef := Vector3.ZERO
 var _kayma := Vector3.ZERO
 var _faz := 0.0
@@ -18,11 +19,12 @@ var _oyuncu: Node3D
 var _balon: Label3D
 var _selam_sure := 0.0
 var _selamlasti := false
+var _zaman := 0.0
 ## Sakinin tipi: "teyze", "kadin", "ogrenci", "memur", "isci" ya da "" (kendi repliğiyle selam verir)
-var _tip := ""
-## Yağmurda açılan şemsiye (sakinlerin çoğunda var; yoksa yağmurda koşar)
+var tip := ""
+## Eve çekildi (gece / şemsiyesiz yağmur): görünmez, kalabalık yöneticisi geri getirir
+var evde := false
 var _semsiye: MeshInstance3D
-## Şemsiye renkleri ortak malzemeler (çizim çağrısı artmasın diye az sayıda)
 static var _semsiye_malzeme: Array = []
 ## Tipine göre balonda görünen söz (assets/ses/replik/sakin_<tip>_selam.ogg ile aynı cümle)
 const TIP_SOZ := {
@@ -34,33 +36,17 @@ const TIP_SOZ := {
 }
 
 
-func kur(h: Array, tohum: int) -> void:
-	hatlar = h
+## g: görünüm sözlüğü (karakter.gd), t: tip, tohum: rastgelelik
+func kur(g: Dictionary, t: String, tohum: int, diz: Array = []) -> void:
 	_rng.seed = tohum
-	_i = _rng.randi_range(0, h.size() - 1)
-	_j = _rng.randi_range(0, h.size() - 1)
-	_ev = Vector2i(_i, _j)
-	_kayma = Vector3(_rng.randf_range(-0.6, 0.6), 0.0, _rng.randf_range(-0.6, 0.6))
-	position = _nokta(_i, _j)
-	_hedef = position
-	hiz = _rng.randf_range(1.1, 1.7)
-	var ten := Oyun.renk(Oyun.TEN_RENKLERI, _rng.randi())
-	var sac_renk := Oyun.renk(Oyun.SAC_RENKLERI, _rng.randi())
-	var sac_model := _rng.randi() % 3
-	var gomlek := Color(_rng.randf(), _rng.randf(), _rng.randf()).lerp(Color(0.5, 0.5, 0.5), 0.3)
-	var pantolon := Oyun.renk(Oyun.PANTOLON_RENKLERI, _rng.randi())
-	var sakal := _rng.randf() < 0.3
-	# uzun saçlı, sakalsız sakinlerin bir kısmı mahallenin teyzeleri: kendi repliğiyle selam verir
-	if sac_model == 1 and not sakal:
-		_tip = "teyze" if _rng.randf() < 0.6 else "kadin"
-	else:
-		_tip = ["ogrenci", "memur", "isci", "", ""][_rng.randi() % 5]
-	model = Karakter.olustur(ten, sac_renk, sac_model, gomlek, pantolon, sakal)
-	model.scale = Vector3.ONE * _rng.randf_range(0.9, 1.05)
+	tip = t
+	hiz = _rng.randf_range(1.1, 1.6)
+	_kayma = Vector3(_rng.randf_range(-0.5, 0.5), 0.0, _rng.randf_range(-0.5, 0.5))
+	model = Karakter.yap(g, diz)
 	add_child(model)
 	_balon = Label3D.new()
 	_balon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_balon.position.y = 2.3
+	_balon.position.y = 2.35
 	_balon.font_size = 40
 	_balon.pixel_size = 0.006
 	_balon.outline_size = 10
@@ -69,6 +55,18 @@ func kur(h: Array, tohum: int) -> void:
 	add_child(_balon)
 	if _rng.randf() < 0.7:
 		_semsiye_kur()
+
+
+## Kaldırım ağındaki bir düğüme yerleştirir.
+func yerles(d: Vector3i) -> void:
+	dugum = d
+	_onceki = Vector3i(99999, 0, 0)
+	position = H.yaya_dugum(d.x, d.y, d.z) + _kayma
+	_hedef = position
+	evde = false
+	visible = true
+	_selamlasti = false
+	_bekle = _rng.randf_range(0.0, 2.0)
 
 
 func _semsiye_kur() -> void:
@@ -89,10 +87,27 @@ func _semsiye_kur() -> void:
 	cm.cap_bottom = false
 	_semsiye.mesh = cm
 	_semsiye.material_override = _semsiye_malzeme[_rng.randi() % _semsiye_malzeme.size()]
-	_semsiye.position = Vector3(0.15, 2.15, 0.0)
+	_semsiye.position = Vector3(0.15, 2.2, 0.0)
 	_semsiye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_semsiye.visible = false
 	model.add_child(_semsiye)
+
+
+var _golge := true
+
+
+## Gölge yalnız oyuncuya yakınken (uzaktakiler gölge haritasına girmez: telefonda çizim tasarrufu).
+func golge(acik: bool) -> void:
+	if acik == _golge or model == null:
+		return
+	_golge = acik
+	var mi := model.get_node_or_null("Iskelet/Govde") as GeometryInstance3D
+	if mi:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if acik else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func semsiyesi_var() -> bool:
+	return _semsiye != null
 
 
 ## Yanından geçen oyuncuyu durup selamlar (bir kere; oyuncu uzaklaşınca yeniden selamlayabilir).
@@ -110,60 +125,75 @@ func _selam_ver() -> void:
 	_balon.text = sozler[_rng.randi() % sozler.size()]
 	_selam_sure = 2.0
 	# günlük görev / yan görev (ekmek, cüzdan, yemek): özel söz varsa balonda o görünür ve sesi Oyun çalar
-	var ozel := Oyun.selamlasti(_tip)
+	var ozel := Oyun.selamlasti(tip)
 	if ozel != "":
 		_balon.text = ozel
 		_selam_sure = 4.5
-	elif _tip != "" and _rng.randf() < 0.5 and Oyun.hava != "yagmur":
-		_balon.text = TIP_SOZ[_tip]
+	elif tip != "" and _rng.randf() < 0.5 and Oyun.hava != "yagmur":
+		_balon.text = TIP_SOZ[tip]
 		_selam_sure = 3.5
-		Ses.replik("sakin_" + _tip, global_position + Vector3(0, 1.6, 0))
+		Ses.replik("sakin_" + tip, global_position + Vector3(0, 1.6, 0))
 
 
-func _nokta(i: int, j: int) -> Vector3:
-	return Vector3(float(hatlar[i]), 0.0, float(hatlar[j])) + _kayma
+## Gidilebilecek komşu düğümler (yol olan kaldırımlar ve yaya geçitleri).
+func _komsular(d: Vector3i) -> Array:
+	var i := d.x
+	var j := d.y
+	var k := d.z
+	var l: Array = []
+	var bati := k % 2 == 0
+	var kuzey := k < 2
+	# yol boyunca (kaldırım): kuzey/güney
+	if kuzey:
+		if H.yol_bati(i, j - 1):
+			l.append(Vector3i(i, j - 1, k + 2))
+	else:
+		if H.yol_bati(i, j):
+			l.append(Vector3i(i, j + 1, k - 2))
+	# doğu/batı
+	if bati:
+		if H.yol_kuzey(i - 1, j):
+			l.append(Vector3i(i - 1, j, k + 1))
+	else:
+		if H.yol_kuzey(i, j):
+			l.append(Vector3i(i + 1, j, k - 1))
+	# karşıya geçiş (aynı kavşağın komşu köşeleri)
+	if H.kavsak(i, j):
+		l.append(Vector3i(i, j, k ^ 1))
+		l.append(Vector3i(i, j, k ^ 2))
+	return l
 
 
 func _yeni_hedef() -> void:
-	# gece ve yağmurda şemsiyesi olmayanlar evine döner
-	if Oyun.gece_mi() or (Oyun.hava == "yagmur" and _semsiye == null):
-		if _i != _ev.x:
-			_i += signi(_ev.x - _i)
-		elif _j != _ev.y:
-			_j += signi(_ev.y - _j)
-	else:
-		var secenek: Array[Vector2i] = []
-		if _i > 0:
-			secenek.append(Vector2i(_i - 1, _j))
-		if _i < hatlar.size() - 1:
-			secenek.append(Vector2i(_i + 1, _j))
-		if _j > 0:
-			secenek.append(Vector2i(_i, _j - 1))
-		if _j < hatlar.size() - 1:
-			secenek.append(Vector2i(_i, _j + 1))
-		var s: Vector2i = secenek[_rng.randi() % secenek.size()]
-		_i = s.x
-		_j = s.y
-		if _rng.randf() < 0.25 and Oyun.hava != "yagmur":
-			_bekle = _rng.randf_range(1.0, 4.0)
-	_hedef = _nokta(_i, _j)
+	var l := _komsular(dugum)
+	if l.size() > 1:
+		l.erase(_onceki)
+	if l.is_empty():
+		_bekle = 2.0
+		return
+	var s: Vector3i = l[_rng.randi() % l.size()]
+	_onceki = dugum
+	dugum = s
+	_hedef = H.yaya_dugum(s.x, s.y, s.z) + _kayma
+	if _rng.randf() < 0.2 and Oyun.hava != "yagmur":
+		_bekle = _rng.randf_range(1.0, 4.0)
 
 
 func _process(delta: float) -> void:
-	if model == null:
+	if model == null or evde:
 		return
-	var evde := Vector2i(_i, _j) == _ev and position.distance_to(_hedef) < 0.1
+	_zaman += delta
 	var yagmur := Oyun.hava == "yagmur"
-	if evde and (Oyun.gece_mi() or (yagmur and _semsiye == null)):
-		visible = false
-		return
-	visible = true
 	if _semsiye and _semsiye.visible != (Oyun.yagis > 0.3):
 		_semsiye.visible = Oyun.yagis > 0.3
 	if _oyuncu == null:
 		_oyuncu = get_tree().get_first_node_in_group("oyuncu") as Node3D
 	if _oyuncu:
 		var uzaklik := global_position.distance_to(_oyuncu.global_position)
+		if uzaklik > 60.0:
+			# uzakta: canlandırma yok, sadece yürür (ucuz)
+			_yuru(delta, yagmur, false)
+			return
 		if not _selamlasti and uzaklik < 2.5:
 			_selamlasti = true
 			_selam_ver()
@@ -174,11 +204,19 @@ func _process(delta: float) -> void:
 			_balon.visible = _selam_sure > 0.0
 			var f := _oyuncu.global_position - global_position
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(f.x, f.z), clampf(8.0 * delta, 0.0, 1.0))
-			Karakter.yuru(model, _faz, 0.0)
+			if _selam_sure > 1.2:
+				Karakter.el_salla(model, _zaman)
+			else:
+				Karakter.bekle(model, _zaman)
 			return
+	_yuru(delta, yagmur, true)
+
+
+func _yuru(delta: float, yagmur: bool, canlandir: bool) -> void:
 	if _bekle > 0.0:
 		_bekle -= delta
-		Karakter.yuru(model, _faz, 0.0)
+		if canlandir:
+			Karakter.bekle(model, _zaman)
 		return
 	var fark := _hedef - position
 	if fark.length() < 0.05:
@@ -192,4 +230,5 @@ func _process(delta: float) -> void:
 	position += yon * minf(h * delta, fark.length())
 	model.rotation.y = lerp_angle(model.rotation.y, atan2(yon.x, yon.z), clampf(8.0 * delta, 0.0, 1.0))
 	_faz += delta * h * 4.0
-	Karakter.yuru(model, _faz, 1.0)
+	if canlandir:
+		Karakter.yuru(model, _faz, 1.0)

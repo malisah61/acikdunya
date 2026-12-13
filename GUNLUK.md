@@ -1,5 +1,17 @@
 # Geliştirme günlüğü
 
+## 2026-12-13 (gündüz, kullanıcı isteği: "çay ocağı oyunu gibi görünsün, harita büyük olsun, kasmasın")
+- **Açık dünya**: tek mahalle (200×200 m) yerine ~1,7 × 1,3 km'lik şehir. 60 m'lik parçalar `betikler/sehir/parca.gd` ile arka planda (WorkerThreadPool) üretilir, `akis.gd` oyuncunun çevresinde 5×5 parçayı tutar; sahneye ekleme kare başına ≤ 3 ms adımlarla, silme kare başına bir parça. Semtler: merkez mahalle, çarşı, saat kulesi meydanı, mahalleler, Yeşilköy, sanayi, park, sahil-kordon (iskele + vapur), deniz, orman kenarı.
+- **Görünüm**: `araclar/atlas_uret.py` ile koddan cephe atlası (7 pencere tipi, cumba, kapılar, 16 vitrin, 24 tabela, tente, kiremit, düz dam, korkuluk, saat kadranı) ve zemin atlası (Arnavut kaldırımı, taş kaldırım, kum, toprak, beton, meydan taşı + Sprite Atölye asfalt/çimen/parke/kaldırım). Bina gölgelendiricisi duvarı bina rengiyle, panjur/tente/kapıyı ikinci renkle boyar; gece pencerelerin bir kısmı, vitrin ve tabelalar yanar; oyuncuyu örten duvar/çatı delinir. Kamera 55° → 50° (cepheler görünsün).
+- **Karakterler**: `karakter.gd` baştan: iskeletli tek mesh; takım+kravat, yelek, hırka, önlük, doktor önlüğü, forma, mont, iş yeleği+baret, etek, başörtüsü, kasket, aşçı şapkası, bıyık, sakal, gözlük, çanta. Yürüme, el sallama, bekleme, oturma pozları. Karakter ekranına üst giysi, bıyık, gözlük eklendi.
+- **Kalabalık**: `kalabalik.gd` 34 sakini büyük haritanın kaldırım ağında dolaştırır (yaya geçitleri), uzaklaşanı görüş dışından geri getirir; gece/yağmurda azalır. `esnaf.gd`: dükkân önlerinde havuzdan esnaf ("Buyrun!").
+- **CC0 malzemeler**: KayKit City/Furniture/Restaurant Bits (GitHub, CC0) → `assets/cc0/` (73 model, lisans `assets/cc0/LISANSLAR.md`). Arabalar/taksiler/banklar sokaklarda; bakkal, kahvehane, fırın, ev ve hastanenin içleri bunlarla döşendi.
+- **Yeni iş: Fırın** (evin doğusunda): taze ekmek (15 TL), fırın mesaisi (Fırın Çırağı → Hamurkâr → Fırın Ustası), Fırıncı Kemal ile dostluk; teyzenin ekmeği fırından da alınabilir. Yeni günlük görevler: fırın, ekmek, "çarşıya ya da sahile git".
+- **Arayüz**: mini harita (dokununca büyük şehir haritası), semt adı.
+- **Performans**: sokak lambaları gerçek ışık değil (en yakın 12 lambanın ışığı gölgelendiricide), gölge tek kademe 55 m, uzak sakinler gölgesiz ve canlandırmasız. `-- --performans` turu: ort. 6,9 ms/kare, 26.700 karede 33 ms üstü 1 kare; parça üretimi ort. 5,3 ms (arka plan), sahneye ekleme adımı ort. 0,3 ms. Ekranda 75–150 çizim çağrısı. Derle iş akışı her gönderimde turu çalıştırıp sonucu özete yazar.
+- **Deneme modları**: `-- --performans`, `-- --onizleme=klasor` (9 ekran görüntüsü).
+- Gece görevi yeniden açıldı (yeni yönle).
+
 ## 2026-11-25 (gece çalışması)
 - Yeni: meslek/kariyer sistemi (`Oyun.MESLEKLER`). Hastane nöbeti artık Stajyer → Hemşire → Asistan Doktor → Uzman Doktor basamaklı (400 → 800 TL). Bakkalda "Rafları diz" mesaisi (4 saat, Çırak → Tezgâhtar → Kalfa). İş sayıları kayda yazılır.
 - Yeni: Telefon menüsü (sağ alttaki "Telefon" düğmesi): saat, para, meslekler, terfiye kalan iş, ipucu. Açıkken oyun durur.

@@ -8,30 +8,31 @@ Godot 4.3 + GDScript, GL Compatibility (eski telefonlarda da çalışsın diye).
 - Windows: https://github.com/malisah61/acikdunya/releases/download/son-surum/acikdunya.exe
 - Linux: https://github.com/malisah61/acikdunya/releases/download/son-surum/acikdunya.x86_64
 
-## Şu an oyunda (v0.1 — ilk mahalle)
-- Karakter oluşturma ("Kendini oyuna ekle"): isim, ten, saç rengi/modeli, sakal, gömlek, pantolon
-- Mahalle: 3×3 yol ağı, kaldırımlar, sokak lambaları, park + havuz, otopark, apartmanlar
-- İçine girilen binalar (girince çatı ve ön duvar kalkar): **Ev** (uyu), **Bakkal** (simit + ayran, raf dizme mesaisi), **Kahvehane** (çay, garsonluk), **Hastane** (8 saatlik nöbet → para)
-- Meslekler ve kariyer basamakları: Hastane (Stajyer → Hemşire → Asistan Doktor → Uzman Doktor), Bakkal (Çırak → Tezgâhtar → Kalfa), Kahvehane (Çaycı Çırağı → Garson → Ocakbaşı Ustası); çalıştıkça terfi, terfiyle daha yüksek ücret
-- **Telefon** menüsü: saat, para, meslekler, terfiye kalan iş sayısı, duruma göre ipucu
-- Mahalle sakinleri yanından geçince durup selam verir ("Günaydın!", "Kolay gelsin!"…)
-- Acıkınca / yorulunca uyarı mesajı ve yanıp sönen kırmızı çubuk
-- Gece-gündüz döngüsü (24 dakikada bir gün): gün batımı, lambalar ve pencereler gece yanar
-- Tokluk / enerji / para; enerji biterse bayılırsın
-- Gündüz dolaşıp gece evine dönen 24 mahalle sakini
-- **Esnafla dostluk**: Bakkal Hasan, Kahveci Rıza ve Dr. Selin'le her alışveriş/mesai dostluğu artırır (Tanıdık → Ahbap → Dost); ahbap olunca simit/çay indirimli, dost olunca mesaide %10 bahşiş. Telefonda "Dostlar" bölümü
-- **Sesler**: zemine göre adım (asfalt/çim/ev içi), kapı, bakkal zili, kasa, yeme, çay kaşığı, arayüz tıklama, bildirim; gündüz/gece mahalle ortam sesi (içeride kısılır, yumuşak geçiş); kahvehane ve hastane iç ortam sesi; mahalle ve gece müziği (Uşşak havası); esnaf ve sakinlerin sesli selamı, mesai sonu teşekkürü, terfi tebriği ve fanfarı, görev tamam sesi, uyku sesi; telefonda efekt ve ortam/müzik ses ayarı
-- **Günlük görevler** (telefonda "Bugünün görevleri"): her gün 3 görev (simit al, çay iç, mesai yap, komşularla selamlaş, teyzeyle laflaş…), her biri para ödüllü; hepsini bitirince +50 TL
-- **Yan görev — teyzenin ekmeği**: teyzeler ara sıra bakkaldan ekmek ister; alışverişte ekmeği al, teyzeye götür (+60 TL, itibar)
-- **Mahalle itibarı**: görevler ve iyilikler itibar kazandırır (Yeni gelen → Bilinen yüz → Sevilen komşu → Mahallenin gözdesi)
-- Sakinlerin tipi var (teyze, öğrenci, memur, işçi, kadın): her biri kendi sözü ve sesiyle selam verir
-- **Hava durumu — yağmur**: ara ara 1-3 saatlik yağmur; damlalar, kapalı gök, sis, şimşek ve gök gürültüsü. Sakinler şemsiye açar, şemsiyesizler evine koşar; dışarıda ıslanınca daha çabuk yorulursun. Kahvehaneye girince Rıza Usta çaya çağırır. Panelde hava ikonu, telefonda hava durumu
-- **Yan görevler**: teyzenin ekmeği, **memurun kayıp cüzdanı** (parkta bul, geri ver), **işçinin yemeği** (bakkaldan simit götür); etkin yan görev sol üst panelde ikonuyla görünür
-- Otomatik kayıt (dakikada bir, uyuyunca, nöbet bitince)
+## Şu an oyunda (v0.2 — açık dünya şehir)
+- **Büyük açık harita** (~1,7 × 1,3 km, sınırı orman ve deniz): 60 m'lik parçalar oyuncunun çevresinde arka planda üretilip yüklenir, uzaklaşanlar silinir — yükleme ekranı ve takılma yok
+- **Semtler**: Merkez Mahalle (evin, bakkal, fırın, kahvehane, hastane), **Çarşı** (Arnavut kaldırımı, bitişik nizam dükkânlar), **Saat Kulesi Meydanı**, mahalleler, Yeşilköy (bahçeli kiremit çatılı evler), Sanayi Sitesi (oto tamirciler), parklar (çeşme, çay bahçesi), **Sahil — Kordon** (kafeler, balıkçılar, simitçi, vapur iskelesi ve vapur, deniz), orman kenarı
+- **Türk sokağı görünümü**: pastel cepheler, beyaz pencere süsleri, panjurlar, kemerli pencereler, **cumbalar**, balkonlar, kat kornişleri, kiremit ve düz damlar (su deposu, merdiven başı, baca); **24 çeşit tabela** (FIRIN, KUYUMCU, BERBER, TERZİ, EMLAKÇI, KIRTASİYE, ECZANE, MANAV, KASAP, PASTANE, LOKANTA, ÇAY OCAĞI, BAKKAL, KAHVEHANE, HASTANE, KAFE, SAATÇİ, AYAKKABICI, BÖREKÇİ, BALIKÇI, OTO TAMİR, MARKET, KUAFÖR, KİTAPÇI), içi görünen **16 çeşit vitrin**, çizgili tenteler, süslü dökme demir sokak lambaları, saksılı ağaçlar, zebra geçitler
+- **Detaylı karakterler** (iskeletli, tek çizim): takım elbise + kravat, yelek, hırka, önlük, doktor önlüğü, hastane forması, mont, iş yeleği + baret; etek, uzun etek; başörtüsü, kasket, aşçı şapkası; bıyık, sakal, gözlük, sırt çantası. Yürür, el sallar, oturur
+- **Kalabalık**: 34 sakin büyük haritada kaldırımlarda dolaşır (yaya geçitlerinden karşıya geçer), gece ve yağmurda azalır; dükkân önlerinde esnaf "Buyrun!" diye seslenir
+- **Hazır ücretsiz (CC0) eşyalar** (KayKit): park etmiş arabalar ve taksiler, banklar, çalılar; bakkalda sebze kasaları ve buzdolabı, kahvehanede yuvarlak masalar ve tabureler, fırında fırınlar ve ekmek kasaları, evde yatak-kanepe-dolap, hastanede yataklar. Kaynaklar: `assets/cc0/LISANSLAR.md`
+- **Yeni iş: Fırın** (evin yanında) — taze ekmek al, hamur yoğurup simit diz (Fırın Çırağı → Hamurkâr → Fırın Ustası); Fırıncı Kemal Usta ile dostluk
+- **Mini harita** (sağ üst; dokununca büyük şehir haritası), yeni semte girince semt adı
+- Karakter oluşturma: isim, ten, saç rengi/modeli (kısa, uzun, kel, başörtüsü, topuz, kıvırcık), üst giysi (gömlek, tişört, ceket, hırka, yelek, mont), renkler, sakal, bıyık, gözlük
+- İçine girilen binalar (girince ön cephe, üst katlar ve çatı kalkar): **Ev** (uyu), **Bakkal** (simit + ayran, raf dizme), **Fırın**, **Kahvehane** (çay, garsonluk; tavla oynayan amcalar), **Hastane** (nöbet)
+- Meslekler ve kariyer basamakları, telefon menüsü, esnafla dostluk, günlük görevler, yan görevler (teyzenin ekmeği, memurun cüzdanı, işçinin yemeği), mahalle itibarı
+- Gece-gündüz (24 dakikada bir gün): gece pencerelerin bir kısmı, vitrinler, tabelalar ve fenerler yanar, lamba altlarında ışık lekesi; yağmur, sis, şimşek
+- Sesler: zemine göre adım, kapı, zil, kasa, ortam sesleri, müzik, esnaf ve sakin replikleri
+- Otomatik kayıt
 
 ## Kontroller
 - PC: WASD / oklar yürü, Shift koş, E eylem, fare tekerleği yakınlaş
 - Telefon: sol alt joystick (sonuna kadar itince koşar), sağ alt eylem ve +/− düğmeleri
+
+## Görseller nereden geliyor
+- **Şehir cepheleri, tabelalar, vitrinler, zemin**: `araclar/atlas_uret.py` koddan çizer (telifsiz) → `assets/sehir/`. Zemin atlasına Sprite Atölye dokuları (asfalt, çimen, parke, kaldırım) girer.
+- **Hazır 3D eşyalar**: CC0 (kamu malı) KayKit paketleri → `assets/cc0/` (lisanslar: `assets/cc0/LISANSLAR.md`). Yalnız CC0 eklenir.
+- **Karakterler, lambalar, ağaçlar, saat kulesi, vapur, çay seti**: koddan.
+- **Portreler, ikonlar, dokular**: Sprite Atölye (aşağıda).
 
 ## Sprite Atölye bağlantısı
 Oyunun görselleri [Sprite Atölye](https://github.com/malisah61/sprite-atolye)'den gelir. Oyun, `assets/uretilen/` altında bulduğu her görseli kendiliğinden kullanır, yoksa düz renklerle çalışır.
@@ -53,19 +54,27 @@ Sonra bu depoda Settings → Secrets and variables → Actions → New repositor
 **Kendi yüzün:** `assets/ben/foto.png` olarak önden net bir fotoğraf yükle, sonra siparişi `sadece: oyuncu_portre` ile çalıştır. Fotoğraf oyun paketine girmez.
 
 ## Telefon performansı notları
-- Çok tekrar eden nesneler (pencereler, kapılar, şerit çizgileri, lamba direkleri ve başlıkları) `Dunya.toplu` / `toplu_mesh` ile tek çizimde.
-- Ses: en fazla 6 düz + 6 konumlu efekt ve 1 replik aynı anda; ortam sesleri kısıkken durdurulur. Toplam ses boyutu ≤ 25 MB.
-- Gece yalnız oyuncuya en yakın 8 sokak lambası gerçek ışık yayar; diğerlerinin başlığı sadece parlar.
+- Şehir 60 m'lik parçalar halinde **arka plan iş parçacığında** üretilir; sahneye kare başına en fazla ~3 ms'lik adımlarla eklenir, silme kare başına bir parça.
+- Bir parçanın tüm binaları ve sokak eşyaları **tek çizim** (atlas dokulu birleşik mesh), zemini tek çizim, KayKit eşyaları paket başına tek çizim. Ekranda ~75–150 çizim çağrısı.
+- Sokak lambaları gerçek ışık değil: en yakın 12 lambanın ışık lekesi gölgelendiricide hesaplanır. Pencerelerin gece yanması da gölgelendiricide.
+- Oyuncu ile kamera arasına giren duvar ve çatılar gölgelendiricide delinir (oyuncu hep görünür).
+- Karakterler iskeletli tek mesh; uzaktaki sakinler canlandırılmaz ve gölge çizmez.
+- Ölçüm: `godot --headless -- --performans` (Derle iş akışında her gönderimde çalışır, sonuç iş özetinde). Son ölçüm (masaüstü, başsız): ort. 6,9 ms/kare, %99 = 6,9 ms, 26.700 karede 33 ms üstü 1 kare; parça üretimi arka planda ort. 5,3 ms, sahneye ekleme adımı ort. 0,3 ms.
 
 ## Yol haritası
 1. Atölyeden 3D karakter (görsel → 3D → iskelet) ve fotoğraftan sana benzeyen oyuncu modeli
    - [x] 9 karakterin önden boydan görünümü (atölyeden, `assets/uretilen/karakterler/`)
    - [ ] Görselleri atölyenin 3D hattıyla (önce dükkân sahipleri: Hasan, Rıza, Dr. Selin, Ayşe — duran karakterler, iskelet gerekmez) (TripoSR → model.glb) modele çevirip kutu karakterlerin yerine koymak
    - [ ] Oyuncu: `assets/ben/foto.png` yüklenince portre ve görünüm
-2. Yeni bölgeler (çarşı, sahil, sanayi) ve parça parça yüklenen büyük harita
+2. Yeni bölgeler ve parça parça yüklenen büyük harita
+   - [x] Çarşı, saat kulesi meydanı, mahalleler, Yeşilköy, sanayi, parklar, sahil-kordon-iskele, deniz, orman kenarı
+   - [x] Arka planda üretilen parçalar, mini harita ve büyük şehir haritası
+   - [ ] Trafik (yolda giden arabalar, taksi), tramvay, otobüs
+   - [ ] Çarşıdaki dükkânların bir kısmına girilebilsin (berber: saç değiştir, kuyumcu, terzi: kıyafet al)
 3. Meslekler ve mini oyunlar (acil nöbeti, taksi, esnaflık), kariyer basamakları
    - [x] Kariyer basamakları (hastane, bakkal) ve bakkalda mesai
    - [x] Kahvehanede garsonluk
+   - [x] Fırında mesai, fırından ekmek (CC0 fırın, hamur masası, ekmek kasaları)
    - [ ] Taksi şoförlüğü
    - [ ] İş başında küçük mini oyunlar (acil nöbetinde hasta sırası, rafları doğru dizme)
 4. Ev kiralama/satın alma, eşyalar, araba kullanma

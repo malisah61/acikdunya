@@ -5,7 +5,9 @@ extends CanvasLayer
 signal eylem_istendi
 
 const JOYSTICK := preload("res://betikler/joystick.gd")
-const EYLEM_IKONU := {"uyu": "ikon_yatak", "simit": "ikon_simit", "cay": "ikon_cay", "nobet": "ikon_nobet", "bakkal_is": "ikon_raf", "garson": "ikon_tepsi"}
+const HARITA_MINI := preload("res://betikler/harita_mini.gd")
+const EYLEM_IKONU := {"uyu": "ikon_yatak", "simit": "ikon_simit", "cay": "ikon_cay", "nobet": "ikon_nobet", "bakkal_is": "ikon_raf",
+	"garson": "ikon_tepsi", "ekmek": "ikon_ekmek", "firin_is": "ikon_ekmek"}
 ## Yan görevin küçük ikonu (sol üst panelde görev satırının başında)
 const GOREV_IKONU := {"ekmek": "ikon_ekmek", "ekmek_alindi": "ikon_ekmek", "cuzdan": "ikon_cuzdan", "cuzdan_bulundu": "ikon_cuzdan", "yemek": "ikon_sefertasi", "yemek_alindi": "ikon_sefertasi"}
 
@@ -33,6 +35,10 @@ var gorev_satir: HBoxContainer
 var gorev_ikon: TextureRect
 var gorev_etiket: Label
 var _son_gorev := "-"
+var semt_etiket: Label
+var semt_baslik: Label
+var _semt_sure := 0.0
+var harita: Control
 
 
 static func gorsel(ad: String) -> Texture2D:
@@ -79,6 +85,8 @@ func _ready() -> void:
 	hava_ikon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hava_ikon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	saat_satir.add_child(hava_ikon)
+	semt_etiket = _etiket(vb, 17)
+	semt_etiket.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
 	para_etiket = _etiket(vb, 20)
 	tokluk_cubuk = _cubuk(vb, "Tokluk", Color(0.95, 0.6, 0.2), "ikon_simit")
 	enerji_cubuk = _cubuk(vb, "Enerji", Color(0.3, 0.8, 0.4), "ikon_cay")
@@ -162,6 +170,24 @@ func _ready() -> void:
 	mesaj_etiket.add_theme_color_override("font_outline_color", Color.BLACK)
 	kok.add_child(mesaj_etiket)
 	Oyun.mesaj.connect(mesaj_goster)
+
+	# --- semt adı (yeni semte girince ekranın üstünde belirir)
+	semt_baslik = Label.new()
+	semt_baslik.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	semt_baslik.offset_top = 92
+	semt_baslik.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	semt_baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	semt_baslik.add_theme_font_size_override("font_size", 34)
+	semt_baslik.add_theme_constant_override("outline_size", 10)
+	semt_baslik.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	semt_baslik.add_theme_color_override("font_color", Color(1.0, 0.93, 0.75))
+	semt_baslik.modulate.a = 0.0
+	kok.add_child(semt_baslik)
+
+	# --- mini harita (sağ üst)
+	harita = HARITA_MINI.new()
+	harita.oyuncu = oyuncu
+	kok.add_child(harita)
 
 	# --- kararma perdesi (uyku/nöbet)
 	perde = ColorRect.new()
@@ -249,6 +275,17 @@ func _process(delta: float) -> void:
 	if _mesaj_sure > 0.0:
 		_mesaj_sure -= delta
 		mesaj_etiket.modulate.a = clampf(_mesaj_sure, 0.0, 1.0)
+	if _semt_sure > 0.0:
+		_semt_sure -= delta
+		semt_baslik.modulate.a = clampf(minf(_semt_sure, 3.0 - _semt_sure) * 2.0, 0.0, 1.0)
+
+
+## Yeni semte girildi: panelde semt adı, ekranın üstünde kısa başlık.
+func semt_goster(ad: String) -> void:
+	semt_etiket.text = ad
+	if ad != "":
+		semt_baslik.text = ad
+		_semt_sure = 3.0
 
 
 func mesaj_goster(metin: String) -> void:
@@ -317,17 +354,23 @@ func _karakter_paneli_kur(kok: Control) -> void:
 	isim_satir.add_child(isim)
 	_secici(vb, "Ten rengi", "ten", Oyun.TEN_RENKLERI)
 	_secici(vb, "Saç rengi", "sac", Oyun.SAC_RENKLERI)
-	_secici(vb, "Saç modeli", "sac_model", [])
-	_secici(vb, "Gömlek", "gomlek", Oyun.GOMLEK_RENKLERI)
+	_secici(vb, "Saç modeli", "sac_model", [], Oyun.SAC_MODELLERI)
+	_secici(vb, "Üst giysi", "ust_tur", [], Oyun.UST_GIYSILER)
+	_secici(vb, "Giysi rengi", "gomlek", Oyun.GOMLEK_RENKLERI)
 	_secici(vb, "Pantolon", "pantolon", Oyun.PANTOLON_RENKLERI)
-	var sakal := CheckBox.new()
-	sakal.text = "Sakal"
-	sakal.button_pressed = bool(Oyun.karakter["sakal"])
-	sakal.toggled.connect(func(b: bool) -> void:
-		Oyun.karakter["sakal"] = b
-		Oyun.karakter_degisti.emit()
-	)
-	vb.add_child(sakal)
+	var secenekler := HBoxContainer.new()
+	secenekler.add_theme_constant_override("separation", 18)
+	vb.add_child(secenekler)
+	for anahtar in [["sakal", "Sakal"], ["biyik", "Bıyık"], ["gozluk", "Gözlük"]]:
+		var cb := CheckBox.new()
+		cb.text = anahtar[1]
+		cb.button_pressed = bool(Oyun.karakter.get(anahtar[0], false))
+		var k: String = anahtar[0]
+		cb.toggled.connect(func(b: bool) -> void:
+			Oyun.karakter[k] = b
+			Oyun.karakter_degisti.emit()
+		)
+		secenekler.add_child(cb)
 	var ipucu := Label.new()
 	ipucu.text = "İpucu: Fotoğrafını depoya assets/ben/foto.png olarak yüklersen\nSprite Atölye senin çizgi film portreni yapar, burada görünür."
 	ipucu.add_theme_font_size_override("font_size", 15)
@@ -342,7 +385,7 @@ func _karakter_paneli_kur(kok: Control) -> void:
 	)
 
 
-func _secici(vb: VBoxContainer, baslik: String, anahtar: String, renkler: Array) -> void:
+func _secici(vb: VBoxContainer, baslik: String, anahtar: String, renkler: Array, adlar: Array = []) -> void:
 	var hb := HBoxContainer.new()
 	vb.add_child(hb)
 	var l := Label.new()
@@ -359,22 +402,22 @@ func _secici(vb: VBoxContainer, baslik: String, anahtar: String, renkler: Array)
 	yazi.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ornek.add_child(yazi)
 	var ileri := _dugme(hb, ">", Vector2(56, 44))
-	var adet: int = renkler.size() if not renkler.is_empty() else Oyun.SAC_MODELLERI.size()
+	var adet: int = renkler.size() if not renkler.is_empty() else adlar.size()
 	var guncelle := func() -> void:
-		var i := int(Oyun.karakter[anahtar])
+		var i := int(Oyun.karakter.get(anahtar, 0))
 		if renkler.is_empty():
 			ornek.color = Color(0.2, 0.2, 0.22)
-			yazi.text = Oyun.SAC_MODELLERI[posmod(i, adet)]
+			yazi.text = adlar[posmod(i, adet)]
 		else:
 			ornek.color = Oyun.renk(renkler, i)
 	guncelle.call()
 	geri.pressed.connect(func() -> void:
-		Oyun.karakter[anahtar] = posmod(int(Oyun.karakter[anahtar]) - 1, adet)
+		Oyun.karakter[anahtar] = posmod(int(Oyun.karakter.get(anahtar, 0)) - 1, adet)
 		Oyun.karakter_degisti.emit()
 		guncelle.call()
 	)
 	ileri.pressed.connect(func() -> void:
-		Oyun.karakter[anahtar] = posmod(int(Oyun.karakter[anahtar]) + 1, adet)
+		Oyun.karakter[anahtar] = posmod(int(Oyun.karakter.get(anahtar, 0)) + 1, adet)
 		Oyun.karakter_degisti.emit()
 		guncelle.call()
 	)

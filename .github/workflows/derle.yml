@@ -48,9 +48,14 @@ jobs:
           godot --headless --quit-after 900 2>&1 | tee test.log || true
           # 2. tur: yağmur ve cüzdan yan görevi açıkken (hava kodu da denensin)
           godot --headless --quit-after 600 -- --yagmur --cuzdan 2>&1 | tee -a test.log || true
+          # 3. tur: performans — şehri koşarak dolaşır (parça yükleme/silme, kalabalık), kare sürelerini yazar
+          timeout 1200 godot --headless -- --performans > perf.log 2>&1 || true
+          cat perf.log >> test.log
+          grep "PERFORMANS" perf.log | tee -a "$GITHUB_STEP_SUMMARY" || true
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid access|Invalid assignment" test.log; then
             echo "::error::Betik hatası bulundu"; exit 1
           fi
+          grep -q "PERFORMANS TAMAM" perf.log || { echo "::error::Performans turu tamamlanmadı"; tail -40 perf.log; exit 1; }
 
       - name: Dışa aktar
         run: |

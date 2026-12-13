@@ -1,41 +1,65 @@
 extends Node3D
-## Ana sahne: dünyayı, oyuncuyu, kamerayı, halkı ve arayüzü kurar; gece-gündüz döngüsünü yönetir.
+## Ana sahne: açık dünyayı (parça parça yüklenen şehir), merkez mahalleyi, oyuncuyu, kamerayı, kalabalığı ve arayüzü kurar;
+## gece-gündüzü ve havayı yönetir. Deneme modları: -- --performans (kare süresi ölçümü), -- --onizleme=klasor (ekran görüntüleri).
 
 const Dunya := preload("res://betikler/dunya.gd")
 const OYUNCU := preload("res://betikler/oyuncu.gd")
 const KAMERA := preload("res://betikler/kamera.gd")
-const NPC := preload("res://betikler/npc.gd")
 const HUD := preload("res://betikler/hud.gd")
-const HALK_SAYISI := 24
-## Gece aynı anda yanan en fazla sokak lambası ışığı (gl_compatibility'de her ışık pahalı)
-const YAKIN_LAMBA := 8
+const AKIS := preload("res://betikler/sehir/akis.gd")
+const KALABALIK := preload("res://betikler/kalabalik.gd")
+const H := preload("res://betikler/sehir/harita.gd")
 ## Memurun cüzdanının düşebileceği yerler (bakkalın arkasındaki park; havuz ve bankların dışında)
 const CUZDAN_YERLERI := [Vector3(-42, 0, -30), Vector3(-18, 0, -44), Vector3(-37, 0, -47), Vector3(-21, 0, -31), Vector3(-45, 0, -41), Vector3(-26, 0, -42)]
 ## Yağmur damlası sayısı (CPU parçacık; telefon için sınırlı)
 const DAMLA_SAYISI := 450
+const GOK_GUNDUZ := Color(0.58, 0.76, 0.95)
 
 var gunes: DirectionalLight3D
 var ortam: Environment
 var oyuncu
 var kamera
 var hud
+var akis
+var kalabalik
 var bilgi: Dictionary
 var aktif_bolgeler: Array = []
 var _lambalar_acik := false
-var _lamba_sayac := 0.0
 var _yagmur: CPUParticles3D
 var _simsek := 0.0
 var _gok_sayac := 25.0
 var _cuzdan: Area3D
+var _gece_isigi: OmniLight3D
+var _semt := ""
+var _semt_sayac := 0.0
+# deneme modları
+var _perf := false
+var _perf_t := 0.0
+var _perf_i := 0
+var _perf_s := 0.0
+var _perf_kare: Array = []
+var _perf_islem: Array = []
+var _perf_cizim: Array = []
+var _onizleme := ""
+var _oniz_i := -1
+var _oniz_bekle := 0
 
 
 func _ready() -> void:
 	_ortam_kur()
+	var arg := OS.get_cmdline_user_args()
+	_perf = "--performans" in arg
+	for a in arg:
+		if a.begins_with("--onizleme"):
+			_onizleme = a.get_slice("=", 1) if a.contains("=") else "user://onizleme"
 	bilgi = Dunya.kur(self)
 
 	oyuncu = OYUNCU.new()
 	add_child(oyuncu)
-	oyuncu.global_position = Oyun.oyuncu_konum if Oyun.konum_kayitli else bilgi["baslangic"]
+	var bas: Vector3 = Oyun.oyuncu_konum if Oyun.konum_kayitli else bilgi["baslangic"]
+	if bas.z > H.DENIZ_Z - 1.0:
+		bas = bilgi["baslangic"]
+	oyuncu.global_position = bas
 
 	kamera = KAMERA.new()
 	kamera.hedef = oyuncu
@@ -43,10 +67,19 @@ func _ready() -> void:
 	kamera.make_current()
 	kamera.yerles()
 
-	for i in HALK_SAYISI:
-		var n = NPC.new()
-		add_child(n)
-		n.kur(Dunya.HATLAR, 1000 + i)
+	kalabalik = KALABALIK.new()
+	kalabalik.oyuncu = oyuncu
+	add_child(kalabalik)
+	akis = AKIS.new()
+	akis.hedef = oyuncu
+	akis.kamera = kamera
+	add_child(akis)
+	akis.parca_yuklendi.connect(kalabalik.parca_yuklendi)
+	akis.parca_silindi.connect(kalabalik.parca_silindi)
+	# oyuncunun çevresi beklemeden kurulur; gerisi arka planda gelir
+	akis.hemen_yukle(oyuncu.global_position, 1)
+	kalabalik.kur()
+	kalabalik.ilk_yerlesim()
 
 	hud = HUD.new()
 	hud.oyuncu = oyuncu
@@ -65,6 +98,23 @@ func _ready() -> void:
 	Oyun.cuzdan_dustu.connect(_cuzdan_koy)
 	if Oyun.yan_gorev == "cuzdan":
 		_cuzdan_koy()
+	# gece oyuncunun çevresindeki karakterleri aydınlatan tek yumuşak ışık (sokak lambaları gölgelendiricide)
+	_gece_isigi = OmniLight3D.new()
+	_gece_isigi.light_color = Color(1.0, 0.82, 0.6)
+	_gece_isigi.omni_range = 9.0
+	_gece_isigi.light_energy = 0.0
+	_gece_isigi.shadow_enabled = false
+	add_child(_gece_isigi)
+	if _perf or _onizleme != "":
+		Oyun.karakter_hazir = true
+		Oyun.duraklat = false
+		hud.karakter_paneli.visible = false
+		Engine.max_fps = 0
+	if _perf:
+		# ölçüm rotası binaların içinden de geçer: oyuncu fiziği kapalı, doğrudan taşınır
+		oyuncu.set_physics_process(false)
+		oyuncu.collision_mask = 0
+		oyuncu.global_position = PERF_YOL[0]
 
 
 func _ortam_kur() -> void:
@@ -72,12 +122,16 @@ func _ortam_kur() -> void:
 	ortam.background_mode = Environment.BG_COLOR
 	ortam.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	ortam.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	ortam.fog_enabled = true
+	ortam.fog_density = 0.0035
+	ortam.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = ortam
 	add_child(we)
 	gunes = DirectionalLight3D.new()
 	gunes.shadow_enabled = true
-	gunes.directional_shadow_max_distance = 60.0
+	gunes.directional_shadow_max_distance = 55.0
+	gunes.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(gunes)
 
 
@@ -87,38 +141,42 @@ func _process(delta: float) -> void:
 	var yukseklik := sin(t * PI)
 	var gunduz := clampf(yukseklik * 3.0 + 0.3, 0.0, 1.0)
 	var gun_batimi := clampf(1.0 - absf(yukseklik) * 4.0, 0.0, 1.0)
-	gunes.rotation_degrees = Vector3(-10.0 - maxf(yukseklik, 0.05) * 60.0, lerpf(70.0, -70.0, clampf(t, 0.0, 1.0)), 0.0)
-	gunes.light_energy = gunduz * 1.1
-	gunes.light_color = Color(1.0, 0.95, 0.85).lerp(Color(1.0, 0.6, 0.35), gun_batimi)
-	var gok := Color(0.02, 0.03, 0.08).lerp(Color(0.55, 0.75, 0.95), gunduz)
+	gunes.rotation_degrees = Vector3(-12.0 - maxf(yukseklik, 0.05) * 52.0, lerpf(65.0, -65.0, clampf(t, 0.0, 1.0)), 0.0)
+	gunes.light_energy = gunduz * 0.95
+	gunes.light_color = Color(1.0, 0.93, 0.82).lerp(Color(1.0, 0.6, 0.35), gun_batimi)
+	var gok := Color(0.02, 0.03, 0.08).lerp(GOK_GUNDUZ, gunduz)
 	ortam.background_color = gok.lerp(Color(0.95, 0.55, 0.3), gun_batimi * 0.5)
-	ortam.ambient_light_color = Color(0.35, 0.4, 0.65).lerp(Color.WHITE, gunduz)
-	ortam.ambient_light_energy = lerpf(0.35, 0.55, gunduz)
+	ortam.ambient_light_color = Color(0.32, 0.38, 0.62).lerp(Color(0.62, 0.68, 0.8), gunduz)
+	ortam.ambient_light_energy = lerpf(0.45, 0.72, gunduz)
+	ortam.fog_light_color = ortam.background_color
+	ortam.fog_density = 0.0035
 	_hava_uygula(delta, gunduz)
+	var gece_orani := clampf(1.0 - gunduz * 1.25, 0.0, 1.0)
+	akis.gece_ayarla(gece_orani)
 	var gece := gunduz < 0.35
 	if gece != _lambalar_acik:
 		_lambalar_acik = gece
 		for l in bilgi["lambalar"]:
 			l.visible = gece
-		bilgi["pencere_malzeme"].emission_energy_multiplier = 1.0 if gece else 0.0
-		bilgi["lamba_bas_malzeme"].emission_energy_multiplier = 2.0 if gece else 0.0
-		_lambalari_guncelle()
-	_lamba_sayac += delta
-	if _lambalar_acik and _lamba_sayac > 0.5:
-		_lamba_sayac = 0.0
-		_lambalari_guncelle()
+	_gece_isigi.light_energy = gece_orani * 0.7
+	_gece_isigi.global_position = oyuncu.global_position + Vector3(0, 3.0, 1.0)
 	Oyun.oyuncu_konum = oyuncu.global_position
-
-
-## Sadece oyuncuya en yakın YAKIN_LAMBA sokak lambasının ışığını açar; gündüz hepsi kapalı.
-func _lambalari_guncelle() -> void:
-	var p: Vector3 = oyuncu.global_position
-	var sirali: Array = bilgi["sokak_lambalari"].duplicate()
-	if _lambalar_acik:
-		sirali.sort_custom(func(a, b) -> bool:
-			return a.global_position.distance_squared_to(p) < b.global_position.distance_squared_to(p))
-	for i in sirali.size():
-		sirali[i].visible = _lambalar_acik and i < YAKIN_LAMBA
+	# semt adı (arayüzde)
+	_semt_sayac -= delta
+	if _semt_sayac <= 0.0:
+		_semt_sayac = 0.5
+		var sm := H.semt(oyuncu.global_position)
+		if sm != _semt:
+			_semt = sm
+			hud.semt_goster(H.SEMT_ADI.get(sm, ""))
+			if sm in ["carsi", "sahil", "meydan"]:
+				var ek := Oyun.gorev_ilerle("gez")
+				if ek != "":
+					Oyun.mesaj.emit(ek.strip_edges())
+	if _perf:
+		_performans_adim(delta)
+	if _onizleme != "":
+		_onizleme_adim()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -139,6 +197,8 @@ func _ice_girdi(a) -> void:
 	elif a.ad == "KAHVEHANE" and Oyun.hava == "yagmur":
 		Ses.soz("kahveci_riza_yagmur", 0.8)
 		Oyun.mesaj.emit("Rıza Usta: \"Gel evlat, otur şöyle. Yağmur dinene kadar bir çay içeriz.\"")
+	elif a.ad == "FIRIN":
+		Ses.cal("bakkal_zili", kapi, 0.1)
 
 
 func _disari_cikti(a) -> void:
@@ -181,6 +241,8 @@ func _eylem() -> void:
 func _bayildi() -> void:
 	hud.karart()
 	oyuncu.global_position = bilgi["ev_yatak"]
+	akis.hemen_yukle(oyuncu.global_position, 1)
+	kalabalik.hepsini_yerlestir()
 
 
 # --- hava durumu: yağmur damlaları, kapalı gök, sis, şimşek
@@ -212,7 +274,7 @@ func _yagmur_kur() -> void:
 	add_child(_yagmur)
 
 
-## Yağış şiddetine (Oyun.yagis) göre gök kararır, güneş zayıflar, hafif sis çöker; ara ara şimşek çakar.
+## Yağış şiddetine (Oyun.yagis) göre gök kararır, güneş zayıflar, sis çöker; ara ara şimşek çakar.
 func _hava_uygula(delta: float, gunduz: float) -> void:
 	var y: float = Oyun.yagis
 	_yagmur.global_position = oyuncu.global_position + Vector3(0, 13, -2)
@@ -221,16 +283,13 @@ func _hava_uygula(delta: float, gunduz: float) -> void:
 	if _yagmur.emitting != yagsin:
 		_yagmur.emitting = yagsin
 	if y <= 0.001:
-		if ortam.fog_enabled:
-			ortam.fog_enabled = false
 		return
 	var gri := Color(0.42, 0.45, 0.5) * lerpf(0.15, 1.0, gunduz)
 	ortam.background_color = ortam.background_color.lerp(gri, y * 0.85)
 	gunes.light_energy *= lerpf(1.0, 0.4, y)
 	ortam.ambient_light_color = ortam.ambient_light_color.lerp(Color(0.6, 0.65, 0.75), y * 0.5)
-	ortam.fog_enabled = true
 	ortam.fog_light_color = gri
-	ortam.fog_density = 0.012 * y
+	ortam.fog_density = 0.0035 + 0.012 * y
 	# şimşek ve gök gürültüsü (sadece sağanak sürerken)
 	if Oyun.hava == "yagmur" and not Oyun.duraklat:
 		_gok_sayac -= delta
@@ -295,3 +354,122 @@ func _cuzdan_koy() -> void:
 	var tw := g.create_tween().set_loops()
 	tw.tween_property(g, "position:y", g.position.y + 0.2, 0.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(g, "position:y", g.position.y, 0.6).set_trans(Tween.TRANS_SINE)
+
+
+# --- deneme: performans ölçümü (şehri koşarak dolaşır, kare sürelerini yazar)
+
+## Merkezden çarşıya, meydana, mahalleye, sanayiye, sahile ve geri giden rota (her yerden yol üstü).
+const PERF_YOL := [Vector3(30, 0, -9), Vector3(30, 0, -60), Vector3(-60, 0, -60), Vector3(-60, 0, -240), Vector3(120, 0, -240),
+	Vector3(120, 0, -120), Vector3(300, 0, -120), Vector3(300, 0, 120), Vector3(60, 0, 120), Vector3(60, 0, 240), Vector3(-180, 0, 240),
+	Vector3(-180, 0, 0), Vector3(-420, 0, 0), Vector3(-420, 0, -60), Vector3(0, 0, -60)]
+const PERF_HIZ := 14.0
+
+
+func _performans_adim(delta: float) -> void:
+	_perf_t += delta
+	if _perf_t > 1.5 and delta > 0.025:
+		print("perf: uzun kare %.1f ms, konum=%s, işlem=%.1f ms" % [delta * 1000.0, str(oyuncu.global_position.snapped(Vector3.ONE)), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+	if _perf_t > 1.5:
+		_perf_kare.append(delta * 1000.0)
+		_perf_islem.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		_perf_cizim.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	if _perf_i >= PERF_YOL.size() - 1:
+		_performans_rapor()
+		return
+	var a: Vector3 = PERF_YOL[_perf_i]
+	var b: Vector3 = PERF_YOL[_perf_i + 1]
+	var yon := (b - a).normalized()
+	_perf_s += PERF_HIZ * minf(delta, 0.05)
+	if _perf_s >= a.distance_to(b):
+		_perf_s = 0.0
+		_perf_i += 1
+		oyuncu.global_position = b
+	else:
+		oyuncu.global_position = a + yon * _perf_s
+	Oyun.enerji = 90.0
+	Oyun.tokluk = 90.0
+	oyuncu.model.rotation.y = atan2(yon.x, yon.z)
+
+
+func _performans_rapor() -> void:
+	var srt := _perf_kare.duplicate()
+	srt.sort()
+	var top := 0.0
+	for x in _perf_kare:
+		top += x
+	var n := maxi(1, _perf_kare.size())
+	var p99: float = srt[int(srt.size() * 0.99)] if srt.size() > 0 else 0.0
+	var en: float = srt.back() if srt.size() > 0 else 0.0
+	var sivri := 0
+	for x in _perf_kare:
+		if x > 33.4:
+			sivri += 1
+	var islem_en := 0.0
+	for x in _perf_islem:
+		islem_en = maxf(islem_en, x)
+	var cizim_en := 0
+	var cizim_top := 0
+	for x in _perf_cizim:
+		cizim_en = maxi(cizim_en, x)
+		cizim_top += x
+	var u := 0.0
+	var u_en := 0.0
+	for x in akis.uretim_ms:
+		u += x
+		u_en = maxf(u_en, x)
+	var e := 0.0
+	var e_en := 0.0
+	for x in akis.ekleme_ms:
+		e += x
+		e_en = maxf(e_en, x)
+	print("PERFORMANS: kare=%d ort=%.2f ms  %%99=%.2f ms  en kötü=%.2f ms  33ms üstü=%d" % [_perf_kare.size(), top / n, p99, en, sivri])
+	print("PERFORMANS: en uzun _process=%.2f ms  çizim çağrısı ort=%d en=%d" % [islem_en, cizim_top / n, cizim_en])
+	print("PERFORMANS: parça üretimi (arka plan) %d adet ort=%.1f ms en=%.1f ms; sahneye ekleme ort=%.2f ms en=%.2f ms" % [akis.uretim_ms.size(), u / maxi(1, akis.uretim_ms.size()), u_en, e / maxi(1, akis.ekleme_ms.size()), e_en])
+	print("PERFORMANS: yüklü parça=%d, düğüm=%d, sakin=%d" % [akis.parcalar.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), kalabalik.sakinler.size()])
+	print("PERFORMANS TAMAM")
+	get_tree().quit()
+
+
+# --- deneme: ekran görüntüleri (önizleme)
+
+## [konum, kamera mesafesi, saat (dakika), ad]
+const ONIZ := [
+	[Vector3(30, 0, -9), 18.0, 10 * 60, "01_ev_onu"],
+	[Vector3(-14, 0, -63), 20.0, 11 * 60, "02_carsi"],
+	[Vector3(-30, 0, -128), 34.0, 12 * 60, "03_meydan_saat_kulesi"],
+	[Vector3(-30, 0, -10), 14.0, 9 * 60, "04_bakkal"],
+	[Vector3(-30, 0, 47), 11.0, 15 * 60, "05_kahvehane_ici"],
+	[Vector3(30, 0, 312), 24.0, 17 * 60, "06_sahil_iskele"],
+	[Vector3(150, 0, 123), 22.0, 13 * 60, "07_mahalle"],
+	[Vector3(-14, 0, -63), 20.0, 22 * 60, "08_carsi_gece"],
+	[Vector3(46.5, 0, -15), 11.0, 8 * 60, "09_firin_ici"],
+]
+
+
+func _onizleme_adim() -> void:
+	if _oniz_bekle > 0:
+		_oniz_bekle -= 1
+		if _oniz_bekle == 0:
+			var c: Array = ONIZ[_oniz_i]
+			DirAccess.make_dir_recursive_absolute(_onizleme)
+			var yol := _onizleme.path_join(c[3] + ".png")
+			get_viewport().get_texture().get_image().save_png(yol)
+			print("ÖNİZLEME: %s  çizim=%d üçgen=%d düğüm=%d" % [yol, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+		return
+	if _oniz_i >= 0 and akis.bekleyen_sayisi() > 0:
+		return
+	_oniz_i += 1
+	if _oniz_i >= ONIZ.size():
+		print("ÖNİZLEME TAMAM")
+		get_tree().quit()
+		return
+	var c: Array = ONIZ[_oniz_i]
+	oyuncu.global_position = c[0]
+	Oyun.dakika = float(c[2])
+	kamera.hedef_mesafe = c[1]
+	kamera.mesafe = c[1]
+	kamera.yerles()
+	akis.hemen_yukle(c[0], 1)
+	kalabalik.hepsini_yerlestir()
+	_oniz_bekle = 25
