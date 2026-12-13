@@ -318,11 +318,11 @@
     },
     {
       "ad": "ikon_taksi",
-      "tarif": "one yellow taxi car with a small checkered taxi sign on the roof, three-quarter view, isolated, no text, no frame, game item icon, cartoon, single object",
+      "tarif": "one single yellow taxi car seen from the side, three-quarter front view, small blank roof light box, transparent background, no letters, no text, no frame, no background, game item icon, cartoon, single object",
       "tur": "esya",
       "stil": "cartoon",
       "adet": 2,
-      "seed": 71,
+      "seed": 73,
       "boyut": [
         512,
         512
