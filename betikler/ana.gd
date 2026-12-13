@@ -8,6 +8,7 @@ const KAMERA := preload("res://betikler/kamera.gd")
 const HUD := preload("res://betikler/hud.gd")
 const AKIS := preload("res://betikler/sehir/akis.gd")
 const KALABALIK := preload("res://betikler/kalabalik.gd")
+const TRAFIK := preload("res://betikler/trafik.gd")
 const H := preload("res://betikler/sehir/harita.gd")
 ## Memurun cüzdanının düşebileceği yerler (bakkalın arkasındaki park; havuz ve bankların dışında)
 const CUZDAN_YERLERI := [Vector3(-42, 0, -30), Vector3(-18, 0, -44), Vector3(-37, 0, -47), Vector3(-21, 0, -31), Vector3(-45, 0, -41), Vector3(-26, 0, -42)]
@@ -22,6 +23,7 @@ var kamera
 var hud
 var akis
 var kalabalik
+var trafik
 var bilgi: Dictionary
 var aktif_bolgeler: Array = []
 var _lambalar_acik := false
@@ -80,6 +82,14 @@ func _ready() -> void:
 	akis.hemen_yukle(oyuncu.global_position, 1)
 	kalabalik.kur()
 	kalabalik.ilk_yerlesim()
+	trafik = TRAFIK.new()
+	trafik.name = "Trafik"
+	trafik.oyuncu = oyuncu
+	trafik.kamera = kamera
+	trafik.kalabalik = kalabalik
+	add_child(trafik)
+	trafik.kur()
+	trafik.ilk_yerlesim()
 
 	hud = HUD.new()
 	hud.oyuncu = oyuncu
@@ -168,6 +178,7 @@ func _process(delta: float) -> void:
 		var sm := H.semt(oyuncu.global_position)
 		if sm != _semt:
 			_semt = sm
+			Ses.semt = sm
 			hud.semt_goster(H.SEMT_ADI.get(sm, ""))
 			if sm in ["carsi", "sahil", "meydan"]:
 				var ek := Oyun.gorev_ilerle("gez")
@@ -243,6 +254,7 @@ func _bayildi() -> void:
 	oyuncu.global_position = bilgi["ev_yatak"]
 	akis.hemen_yukle(oyuncu.global_position, 1)
 	kalabalik.hepsini_yerlestir()
+	trafik.hepsini_yerlestir()
 
 
 # --- hava durumu: yağmur damlaları, kapalı gök, sis, şimşek
@@ -443,6 +455,7 @@ const ONIZ := [
 	[Vector3(150, 0, 123), 22.0, 13 * 60, "07_mahalle"],
 	[Vector3(-14, 0, -63), 20.0, 22 * 60, "08_carsi_gece"],
 	[Vector3(46.5, 0, -15), 11.0, 8 * 60, "09_firin_ici"],
+	[Vector3(-117, 0, 118), 26.0, 16 * 60, "10_trafik_kavsak"],
 ]
 
 
@@ -472,4 +485,5 @@ func _onizleme_adim() -> void:
 	kamera.yerles()
 	akis.hemen_yukle(c[0], 1)
 	kalabalik.hepsini_yerlestir()
+	trafik.hepsini_yerlestir()
 	_oniz_bekle = 25

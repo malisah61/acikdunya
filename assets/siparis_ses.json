@@ -331,5 +331,45 @@
     "tarif": "Gel evlat, otur şöyle. Yağmur dinene kadar bir çay içeriz.",
     "sure": 5,
     "cikti": "assets/ses/replik/kahveci_riza_yagmur.ogg"
+  },
+  {
+    "ad": "korna",
+    "tur": "efekt",
+    "tarif": "short double car horn beep, city street",
+    "sure": 0.75,
+    "cikti": "assets/ses/efekt/korna.ogg",
+    "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
+  },
+  {
+    "ad": "marti",
+    "tur": "efekt",
+    "tarif": "single seagull cry near the shore",
+    "sure": 1.0,
+    "cikti": "assets/ses/efekt/marti.ogg",
+    "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
+  },
+  {
+    "ad": "carsi",
+    "tur": "ortam",
+    "tarif": "busy Turkish bazaar street ambience, murmuring crowd, distant shopkeepers, glasses clinking, seamless loop",
+    "sure": 30,
+    "cikti": "assets/ses/ortam/carsi.ogg",
+    "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
+  },
+  {
+    "ad": "sahil",
+    "tur": "ortam",
+    "tarif": "seaside promenade, gentle waves on the shore, distant seagulls, seamless loop",
+    "sure": 40,
+    "cikti": "assets/ses/ortam/sahil.ogg",
+    "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
+  },
+  {
+    "ad": "trafik",
+    "tur": "ortam",
+    "tarif": "distant city traffic hum with cars passing by, seamless loop",
+    "sure": 30,
+    "cikti": "assets/ses/ortam/trafik.ogg",
+    "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
   }
 ]

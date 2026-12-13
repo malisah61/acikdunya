@@ -58,7 +58,7 @@ func _ready() -> void:
 	_soz = AudioStreamPlayer.new()
 	_soz.bus = "Efekt"
 	add_child(_soz)
-	for ad in ["ortam/mahalle_gunduz", "ortam/gece", "ortam/kahvehane", "ortam/hastane", "ortam/yagmur", "muzik/mahalle", "muzik/gece"]:
+	for ad in ["ortam/mahalle_gunduz", "ortam/gece", "ortam/kahvehane", "ortam/hastane", "ortam/yagmur", "ortam/carsi", "ortam/sahil", "ortam/trafik", "muzik/mahalle", "muzik/gece"]:
 		var s := _yukle(ad)
 		if s == null:
 			continue
@@ -138,6 +138,10 @@ func replik(kisi: String, konum: Vector3) -> void:
 	_replik.play()
 
 
+## Oyuncunun bulunduğu semt (ortam sesi için; ana.gd günceller)
+var semt := ""
+
+
 func _process(delta: float) -> void:
 	if _katmanlar.is_empty():
 		return
@@ -152,6 +156,13 @@ func _process(delta: float) -> void:
 	var y: float = Oyun.yagis
 	_hedef("ortam/gece" if gece else "ortam/mahalle_gunduz", dis * (1.0 - 0.8 * y))
 	_hedef("ortam/yagmur", y * (0.3 if icerde else 0.9))
+	# semtin kendi sesi: çarşı uğultusu, sahilde dalga ve martılar, şehirde uzak trafik
+	if semt == "carsi" or semt == "meydan":
+		_hedef("ortam/carsi", dis * (0.35 if gece else 0.75) * (1.0 - 0.5 * y))
+	elif semt == "sahil" or semt == "deniz":
+		_hedef("ortam/sahil", dis * 0.9)
+	if not gece and semt != "sahil" and semt != "park" and semt != "orman":
+		_hedef("ortam/trafik", dis * 0.22)
 	# binanın kendi ortamı (kahvehane uğultusu, hastane koridoru); yoksa sadece dışarısı kısık duyulur
 	if icerde and ic_yer != "":
 		_hedef("ortam/" + ic_yer, 0.9)

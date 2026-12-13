@@ -243,6 +243,93 @@ def cuzdan_bul():
     return x
 
 
+def korna():
+    """Araba kornası: iki kısa çift tonlu (yaklaşık 420 + 525 Hz) düdük, hafif doyma."""
+    x = np.zeros(int(0.75 * SR))
+    for bas, sure in [(0.0, 0.16), (0.24, 0.38)]:
+        n = int(sure * SR)
+        t = np.arange(n) / SR
+        s = np.zeros(n)
+        for f in (420.0, 525.0):
+            for k in range(1, 6):
+                s += np.sin(2 * np.pi * f * k * t) / k ** 1.3
+        s = np.tanh(s * 1.4)
+        s *= np.minimum(t / 0.01, 1.0) * np.minimum((sure - t) / 0.02, 1.0)
+        ekle(x, s * 0.5, bas * SR)
+    return suzgec(x, alcak=3500, yuksek=200)
+
+
+def carsi(sure=30):
+    """Çarşı uğultusu: anlaşılmayan konuşma mırıltısı (biçimlendirici süzgeçli gürültü heceleri),
+    uzak ayak sesleri, ara ara bardak/kasa tıkırtısı; dikişsiz."""
+    n = sure * SR
+    x = suzgec(rng.standard_normal(n), alcak=700, yuksek=120) * 0.25
+    t = np.arange(n) / SR
+    for _ in range(sure * 14):  # heceler: kısa, perdesi değişen sesli harf benzeri
+        u = rng.uniform(0.08, 0.22)
+        m = int(u * SR)
+        tt = np.arange(m) / SR
+        f0 = rng.uniform(110, 260)
+        s = sum(np.sin(2 * np.pi * f0 * k * tt) * np.exp(-((f0 * k - rng.choice([500, 700, 1100])) / 400) ** 2) for k in range(1, 12))
+        s *= np.sin(np.pi * tt / u) ** 2 * rng.uniform(0.03, 0.09)
+        ekle(x, s, rng.integers(0, n))
+    for _ in range(sure * 2):
+        ekle(x, tok(rng.uniform(2200, 3600), 0.15, 0.04, 3) * rng.uniform(0.03, 0.08), rng.integers(0, n))
+    x *= 0.9 + 0.1 * np.sin(2 * np.pi * 2 * t / sure)
+    return x
+
+
+def martı_cigligi():
+    """Tek martı çığlığı: hızla inip çıkan perde, burunsu tını (iki üç hece)."""
+    hece = []
+    for k in range(rng.integers(2, 4)):
+        u = rng.uniform(0.18, 0.32)
+        m = int(u * SR)
+        tt = np.arange(m) / SR
+        f = 1500 + 900 * np.sin(np.pi * tt / u) ** 0.6 - 500 * tt / u
+        faz = 2 * np.pi * np.cumsum(f) / SR
+        s = np.sin(faz) + 0.5 * np.sin(2 * faz) + 0.25 * np.sin(3 * faz)
+        s *= np.sin(np.pi * tt / u) ** 1.5
+        hece.append(np.concatenate([s, np.zeros(int(0.07 * SR))]))
+    return np.concatenate(hece)
+
+
+def sahil(sure=40):
+    """Sahil: kıyıya vuran dalgalar (yavaşça kabarıp çekilen süzülmüş gürültü) + uzak martılar; dikişsiz."""
+    n = sure * SR
+    t = np.arange(n) / SR
+    g = rng.standard_normal(n)
+    x = np.zeros(n)
+    dalga_say = 5  # döngüye tam bölünür
+    for k in range(dalga_say):
+        bas = k * sure / dalga_say + rng.uniform(0, 1.5)
+        zarf_ = np.exp(-((t - bas - 2.0) / 1.4) ** 2) + 0.5 * np.exp(-((t - bas - 4.0) / 2.0) ** 2)
+        zarf_ += np.exp(-((t - bas - 2.0 + sure) / 1.4) ** 2) + 0.5 * np.exp(-((t - bas - 4.0 + sure) / 2.0) ** 2)
+        x += zarf_
+    x = suzgec(g, alcak=2500, yuksek=60) * (0.15 + x) * 0.5
+    for _ in range(6):
+        ekle(x, suzgec(martı_cigligi(), alcak=5000) * rng.uniform(0.04, 0.1), rng.integers(0, n))
+    return x
+
+
+def marti():
+    """Tek yakın martı sesi (efekt)."""
+    return martı_cigligi()
+
+
+def trafik(sure=30):
+    """Uzak trafik: alçak motor uğultusu, gelip geçen araç hışırtıları; dikişsiz."""
+    n = sure * SR
+    t = np.arange(n) / SR
+    g = rng.standard_normal(n)
+    x = suzgec(g, alcak=250, yuksek=30) * 0.6
+    for k in range(10):
+        bas = k * sure / 10 + rng.uniform(0, 2)
+        z = np.exp(-((t - bas) / 1.1) ** 2) + np.exp(-((t - bas + sure) / 1.1) ** 2) + np.exp(-((t - bas - sure) / 1.1) ** 2)
+        x += suzgec(g, alcak=1500, yuksek=200) * z * 0.5
+    return x
+
+
 if __name__ == "__main__":
     CIKIS = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(CIKIS, exist_ok=True)
