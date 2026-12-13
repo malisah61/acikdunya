@@ -379,5 +379,25 @@
     "sure": 2.6,
     "cikti": "assets/ses/efekt/vapur_duduk.ogg",
     "kaynak": "sentez (araclar/ses_sentez.py), 14 Aralık 2026"
+  },
+  {
+    "ad": "berber_cemil_selam",
+    "tur": "replik",
+    "tarif": "cheerful middle-aged Turkish barber",
+    "metin": "Hoş geldin delikanlı! Otur şöyle, bir güzel tıraş edelim.",
+    "ses": "ash",
+    "sure": 6,
+    "cikti": "assets/ses/replik/berber_cemil_selam.ogg",
+    "kaynak": "Speko gpt-4o-mini-tts"
+  },
+  {
+    "ad": "berber_cemil_tesekkur",
+    "tur": "replik",
+    "tarif": "proud Turkish barber",
+    "metin": "Sıhhatler olsun! Bak, bambaşka biri oldun valla.",
+    "ses": "ash",
+    "sure": 5,
+    "cikti": "assets/ses/replik/berber_cemil_tesekkur.ogg",
+    "kaynak": "Speko gpt-4o-mini-tts"
   }
 ]

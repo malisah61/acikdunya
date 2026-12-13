@@ -60,6 +60,7 @@ Sonra bu depoda Settings → Secrets and variables → Actions → New repositor
 - Oyuncu ile kamera arasına giren duvar ve çatılar gölgelendiricide delinir (oyuncu hep görünür).
 - Karakterler iskeletli tek mesh; uzaktaki sakinler canlandırılmaz ve gölge çizmez.
 - Ölçüm: `godot --headless -- --performans` (Derle iş akışında her gönderimde çalışır, sonuç iş özetinde). Son ölçüm (GitHub derleme makinesi, 13 Aralık): 26.729 kare, ort. 6,9 ms/kare, en kötü 7,4 ms, **33 ms üstü kare yok**; parça üretimi arka planda ort. 4,9 ms, sahneye ekleme adımı ort. 0,2 ms (en çok 1,1 ms).
+- 14 Aralık gecesi (trafik, vapur, martılar, cephe ayrıntıları, berber eklendikten sonra; bulut makinesi): ort. 6,9 ms/kare, en kötü 7,2 ms, 33 ms üstü kare yok; parça üretimi arka planda ort. 6,1 ms; sahneye ekleme ort. 0,24 ms (en çok 1,5 ms). Önizleme sahnelerinde 49–103 çizim çağrısı (önce 58–107), üçgen ≤ 248 bin. İç mekânlar oyuncu dışarıdayken gizlenir; araçlar paylaşılan mesh, gölge yalnız 40 m içinde; martılar tek MultiMesh.
 
 ## Yol haritası
 1. Atölyeden 3D karakter (görsel → 3D → iskelet) ve fotoğraftan sana benzeyen oyuncu modeli
@@ -69,8 +70,10 @@ Sonra bu depoda Settings → Secrets and variables → Actions → New repositor
 2. Yeni bölgeler ve parça parça yüklenen büyük harita
    - [x] Çarşı, saat kulesi meydanı, mahalleler, Yeşilköy, sanayi, parklar, sahil-kordon-iskele, deniz, orman kenarı
    - [x] Arka planda üretilen parçalar, mini harita ve büyük şehir haritası
-   - [ ] Trafik (yolda giden arabalar, taksi), tramvay, otobüs
-   - [ ] Çizim çağrısı her sahnede ≲ 80 (şu an bakkal 104, ev önü 94, kahvehane 93, fırın 91)
+   - [x] Trafik: havuzdan arabalar ve taksiler (sağ şerit, kavşakta dönüş, oyuncu/yaya/araç önündeyse durur, korna)
+   - [x] Sahil: iskeleye gelip giden çift başlı vapur (düdük), süzülen martılar
+   - [ ] Tramvay, otobüs; durakta bekleyenler
+   - [ ] Çizim çağrısı her sahnede ≲ 80 (14 Aralık: bakkal 103, kahvehane 94, berber 94, fırın 93, ev önü 91)
    - [ ] Çarşıdaki dükkânların bir kısmına girilebilsin (berber: saç değiştir, kuyumcu, terzi: kıyafet al)
 3. Meslekler ve mini oyunlar (acil nöbeti, taksi, esnaflık), kariyer basamakları
    - [x] Kariyer basamakları (hastane, bakkal) ve bakkalda mesai
